@@ -1,0 +1,84 @@
+@model Carrinho
+@{
+    ViewData["Title"] = "Carrinho";
+    // O total é sempre calculado com o preço ATUAL de cada produto.
+    var total = Model.ItensCarrinho.Sum(i => i.Quantidade * (i.Produto?.Preco ?? 0));
+}
+
+<h1>Carrinho</h1>
+
+@if (Model.ItensCarrinho.Count == 0)
+{
+    <div class="vazio">
+        <i class="sprite sprite-moeda" aria-hidden="true"></i>
+        <p>Seu carrinho está vazio.</p>
+        <a asp-controller="Loja" asp-action="Index" class="btn btn-primary">Ir para a loja</a>
+    </div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead>
+                <tr>
+                    <th>Produto</th>
+                    <th>Preço</th>
+                    <th>Quantidade</th>
+                    <th>Subtotal</th>
+                    <th><span class="visually-hidden">Ações</span></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model.ItensCarrinho)
+                {
+                    var produto = item.Produto!;
+                    <tr>
+                        <td>
+                            <a asp-controller="Loja" asp-action="Detalhes" asp-route-id="@produto.Id" class="item-produto">
+                                <span class="produto-foto produto-foto-mini">
+                                    @if (produto.FotoPrincipal != null)
+                                    {
+                                        <img src="@produto.FotoPrincipal" alt="" />
+                                    }
+                                    else
+                                    {
+                                        <i class="sprite sprite-cartucho" aria-hidden="true"></i>
+                                    }
+                                </span>
+                                @produto.Nome
+                            </a>
+                        </td>
+                        <td>@produto.Preco.ToString("C")</td>
+                        <td>
+                            @* Cada linha tem o seu próprio formulário para mudar a quantidade. *@
+                            <form asp-action="Atualizar" method="post" class="form-quantidade">
+                                <input type="hidden" name="itemId" value="@item.Id" />
+                                <input type="number" name="quantidade" value="@item.Quantidade" min="1" max="@produto.Estoque"
+                                       class="form-control campo-quantidade" aria-label="Quantidade de @produto.Nome" />
+                                <button type="submit" class="btn btn-sm btn-secondary">OK</button>
+                            </form>
+                        </td>
+                        <td>@((item.Quantidade * produto.Preco).ToString("C"))</td>
+                        <td>
+                            <form asp-action="Remover" method="post">
+                                <input type="hidden" name="itemId" value="@item.Id" />
+                                <button type="submit" class="btn btn-sm btn-danger" aria-label="Remover @produto.Nome">Remover</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+            <tfoot>
+                <tr>
+                    <th colspan="3" class="text-end">Total</th>
+                    <td colspan="2"><span class="preco">@total.ToString("C")</span></td>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+
+    <div class="acoes">
+        <a asp-controller="Loja" asp-action="Index" class="btn btn-secondary">Continuar comprando</a>
+        <a asp-controller="Pedidos" asp-action="Finalizar" class="btn btn-lg btn-primary">Finalizar compra</a>
+    </div>
+}

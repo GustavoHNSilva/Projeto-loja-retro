@@ -1,0 +1,15 @@
+@model string
+@* Etiqueta colorida com o status de um pedido.
+   Uso: <partial name="_StatusPedido" model="pedido.Status" /> *@
+@{
+    // "switch expression": escolhe a classe CSS (a cor) conforme o status.
+    var classe = Model switch
+    {
+        StatusPedido.Pago => "pago",
+        StatusPedido.Enviado => "enviado",
+        StatusPedido.Entregue => "entregue",
+        StatusPedido.Cancelado => "cancelado",
+        _ => "aguardando" // qualquer outro valor
+    };
+}
+<span class="etiqueta etiqueta-status etiqueta-@classe">@Model</span>

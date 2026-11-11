@@ -1,0 +1,56 @@
+@model List<Pedido>
+@{
+    ViewData["Title"] = "Pedidos";
+    var statusAtual = ViewBag.StatusAtual as string;
+}
+
+<h1>Pedidos</h1>
+
+@* Filtro por status: links simples que mudam o parâmetro ?status= da URL. *@
+<nav class="filtro-status" aria-label="Filtrar por status">
+    <a asp-action="Index" class="@(string.IsNullOrEmpty(statusAtual) ? "ativo" : "")">Todos</a>
+    @foreach (var status in StatusPedido.Todos)
+    {
+        <a asp-action="Index" asp-route-status="@status" class="@(status == statusAtual ? "ativo" : "")">@status</a>
+    }
+</nav>
+
+@if (Model.Count == 0)
+{
+    <div class="vazio">
+        <i class="sprite sprite-moeda" aria-hidden="true"></i>
+        <p>Nenhum pedido por aqui.</p>
+    </div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead>
+                <tr>
+                    <th>Pedido</th>
+                    <th>Data</th>
+                    <th>Cliente</th>
+                    <th>Itens</th>
+                    <th>Total</th>
+                    <th>Status</th>
+                    <th><span class="visually-hidden">Ações</span></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var pedido in Model)
+                {
+                    <tr>
+                        <td>#@pedido.Id</td>
+                        <td>@pedido.CriadoEm.ToString("dd/MM/yyyy HH:mm")</td>
+                        <td>@pedido.Usuario?.NomeCompleto<br /><span class="text-muted">@pedido.Usuario?.Email</span></td>
+                        <td>@pedido.ItensPedido.Sum(i => i.Quantidade)</td>
+                        <td>@pedido.Total.ToString("C")</td>
+                        <td><partial name="_StatusPedido" model="pedido.Status" /></td>
+                        <td><a asp-action="Detalhes" asp-route-id="@pedido.Id" class="btn btn-sm btn-secondary">Abrir</a></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

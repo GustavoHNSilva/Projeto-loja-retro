@@ -1,0 +1,47 @@
+@model List<Plataforma>
+@{
+    ViewData["Title"] = "Plataformas";
+}
+
+<h1>Plataformas</h1>
+
+@* Formulário de inclusão, em uma linha só. *@
+<form asp-action="Criar" method="post" class="form-linha mb-4">
+    <label for="novo-nome" class="form-label">Nova plataforma</label>
+    <input id="novo-nome" name="nome" class="form-control" maxlength="60" required />
+    <button type="submit" class="btn btn-primary">Adicionar</button>
+</form>
+
+<div class="table-responsive">
+    <table class="table align-middle">
+        <thead>
+            <tr>
+                <th>Nome</th>
+                <th>Produtos</th>
+                <th><span class="visually-hidden">Ações</span></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>
+                        @* Cada linha é um mini formulário: mude o texto e clique em Salvar. *@
+                        <form asp-action="Renomear" method="post" class="form-linha">
+                            <input type="hidden" name="id" value="@item.Id" />
+                            <input name="nome" value="@item.Nome" class="form-control" maxlength="60" required aria-label="Nome de @item.Nome" />
+                            <button type="submit" class="btn btn-sm btn-secondary">Salvar</button>
+                        </form>
+                    </td>
+                    <td>@item.Produtos.Count</td>
+                    <td>
+                        <form asp-action="Excluir" method="post">
+                            <input type="hidden" name="id" value="@item.Id" />
+                            <button type="submit" class="btn btn-sm btn-danger" aria-label="Excluir @item.Nome">Excluir</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

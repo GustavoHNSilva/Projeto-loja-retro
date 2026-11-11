@@ -1,0 +1,95 @@
+@model Produto
+@{
+    ViewData["Title"] = Model.Nome;
+    // Fotos na ordem de exibição: a principal primeiro.
+    var fotos = Model.Imagens.OrderByDescending(i => i.Principal).ToList();
+}
+
+<p><a asp-action="Index">&laquo; Voltar para a loja</a></p>
+
+@if (!Model.Ativo)
+{
+    <div class="alert alert-warning">Este produto está desativado: só administradores conseguem ver esta página.</div>
+}
+
+<div class="row g-4">
+    @* ----- Coluna das fotos ----- *@
+    <div class="col-md-6">
+        <div class="produto-foto produto-foto-grande">
+            @if (fotos.Count > 0)
+            {
+                <img id="foto-grande" src="@fotos[0].Caminho" alt="Foto de @Model.Nome" />
+            }
+            else
+            {
+                <i class="sprite sprite-cartucho" aria-hidden="true"></i>
+            }
+        </div>
+
+        @if (fotos.Count > 1)
+        {
+            <div class="miniaturas">
+                @for (var i = 0; i < fotos.Count; i++)
+                {
+                    @* data-foto guarda o caminho; o script no fim da página lê esse valor. *@
+                    <button type="button" class="miniatura" data-foto="@fotos[i].Caminho" aria-label="Ver foto @(i + 1)">
+                        <img src="@fotos[i].Caminho" alt="" />
+                    </button>
+                }
+            </div>
+        }
+    </div>
+
+    @* ----- Coluna das informações ----- *@
+    <div class="col-md-6">
+        <span class="produto-plataforma">@Model.Plataforma?.Nome &middot; @Model.Categoria?.Nome</span>
+        <h1 class="mt-2">@Model.Nome</h1>
+        <p><span class="etiqueta etiqueta-@(Model.Condicao.ToLowerInvariant())">@Model.Condicao</span></p>
+
+        <p class="preco preco-grande">@Model.Preco.ToString("C")</p>
+
+        @if (Model.Estoque < 1)
+        {
+            <p class="esgotado">ESGOTADO</p>
+        }
+        else
+        {
+            <p class="text-muted">Em estoque: @Model.Estoque</p>
+
+            @if (User.Identity?.IsAuthenticated == true)
+            {
+                <form asp-controller="Carrinho" asp-action="Adicionar" method="post" class="form-comprar">
+                    <input type="hidden" name="produtoId" value="@Model.Id" />
+                    <div>
+                        <label for="quantidade" class="form-label">Quantidade</label>
+                        <input type="number" id="quantidade" name="quantidade" value="1" min="1" max="@Model.Estoque" class="form-control campo-quantidade" />
+                    </div>
+                    <button type="submit" class="btn btn-lg btn-primary">Adicionar ao carrinho</button>
+                </form>
+            }
+            else
+            {
+                @* Visitante: manda para o login e, depois, de volta para este produto (returnUrl). *@
+                <a class="btn btn-lg btn-primary" asp-area="Identity" asp-page="/Account/Login"
+                   asp-route-returnUrl="@Url.Action("Detalhes", "Loja", new { id = Model.Id })">Entre para comprar</a>
+            }
+        }
+
+        @if (!string.IsNullOrWhiteSpace(Model.Descricao))
+        {
+            <h2 class="mt-4">Descrição</h2>
+            <p class="descricao">@Model.Descricao</p>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Troca a foto grande quando uma miniatura é clicada.
+        document.querySelectorAll(".miniatura").forEach(function (botao) {
+            botao.addEventListener("click", function () {
+                document.getElementById("foto-grande").src = botao.dataset.foto;
+            });
+        });
+    </script>
+}

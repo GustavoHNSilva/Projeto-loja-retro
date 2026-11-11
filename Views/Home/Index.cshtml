@@ -1,0 +1,85 @@
+﻿@model List<Categoria>
+@{
+    ViewData["Title"] = "Início";
+    // Tira a "janela de diálogo" padrão do layout: a Home ocupa a página livremente.
+    ViewData["ClasseMain"] = "tela-livre";
+
+    // Desenho e frase de cada categoria. Uma categoria nova (criada no painel)
+    // que não esteja aqui usa a estrela e fica sem frase.
+    var desenhos = new Dictionary<string, string>
+    {
+        ["Jogo"] = "cartucho", ["Console"] = "console", ["Acessório"] = "controle", ["Colecionável"] = "estrela"
+    };
+    var frases = new Dictionary<string, string>
+    {
+        ["Jogo"] = "Cartuchos e discos para a sua coleção.",
+        ["Console"] = "Os videogames que marcaram época.",
+        ["Acessório"] = "Controles, cabos, fontes e memory cards.",
+        ["Colecionável"] = "Revistas, bonecos e itens raros."
+    };
+}
+
+@* ----- Tela de título, como a de um jogo ----- *@
+<section class="hero">
+    @* Enfeites: só decoração, por isso aria-hidden. --x e --y dizem onde cada um fica. *@
+    <div aria-hidden="true">
+        <i class="sprite sprite-estrela hero-enfeite piscando" style="--x: 6%; --y: 14%"></i>
+        <i class="sprite sprite-moeda hero-enfeite girando" style="--x: 14%; --y: 52%"></i>
+        <i class="sprite sprite-pocao hero-enfeite flutuando" style="--x: 4%; --y: 74%"></i>
+        <i class="sprite sprite-coracao hero-enfeite flutuando" style="--x: 88%; --y: 16%"></i>
+        <i class="sprite sprite-moeda hero-enfeite girando" style="--x: 82%; --y: 50%"></i>
+        <i class="sprite sprite-estrela hero-enfeite piscando" style="--x: 91%; --y: 76%"></i>
+    </div>
+
+    <p class="hero-moeda piscando">INSERT COIN</p>
+    <h1 class="hero-titulo">LOJA<span>RETRO</span></h1>
+    <p class="hero-texto">
+        Jogos, consoles, acessórios e colecionáveis das gerações de 8, 16 e 32 bits.
+    </p>
+
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        <p class="hero-jogador">JOGADOR 1 PRONTO!</p>
+        <a asp-controller="Loja" asp-action="Index" class="btn btn-lg btn-primary">Entrar na loja</a>
+    }
+    else
+    {
+        <ul class="menu-titulo">
+            <li>
+                <a asp-area="Identity" asp-page="/Account/Register">
+                    NOVO JOGO
+                    <small>criar uma conta</small>
+                </a>
+            </li>
+            <li>
+                <a asp-area="Identity" asp-page="/Account/Login">
+                    CONTINUAR
+                    <small>entrar com a sua conta</small>
+                </a>
+            </li>
+        </ul>
+    }
+</section>
+
+@* ----- Letreiro: o texto aparece duas vezes para a animação emendar sem "salto" ----- *@
+<div class="letreiro" aria-hidden="true">
+    <div class="letreiro-faixa">
+        <span>★ 8 BITS ★ 16 BITS ★ 32 BITS ★ CARTUCHOS ★ CONSOLES ★ CONTROLES ★ COLECIONÁVEIS&nbsp;</span>
+        <span>★ 8 BITS ★ 16 BITS ★ 32 BITS ★ CARTUCHOS ★ CONSOLES ★ CONTROLES ★ COLECIONÁVEIS&nbsp;</span>
+    </div>
+</div>
+
+@* ----- Uma "fase" para cada categoria do banco; o link abre a loja já filtrada ----- *@
+<h2 class="fases-titulo">SELECIONE A FASE</h2>
+<section class="fases">
+    @for (var i = 0; i < Model.Count; i++)
+    {
+        var categoria = Model[i];
+        <a class="fase" asp-controller="Loja" asp-action="Index" asp-route-categoriaId="@categoria.Id">
+            <span class="fase-numero">FASE @(i + 1)</span>
+            <i class="sprite sprite-@(desenhos.GetValueOrDefault(categoria.Nome, "estrela"))" aria-hidden="true"></i>
+            <h3>@categoria.Nome</h3>
+            <p>@frases.GetValueOrDefault(categoria.Nome)</p>
+        </a>
+    }
+</section>

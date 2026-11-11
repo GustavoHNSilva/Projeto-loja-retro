@@ -1,0 +1,84 @@
+﻿<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - LojaRetro</title>
+    @* Fontes pixeladas (Google Fonts): "Press Start 2P" para títulos e "VT323" para o texto. *@
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&amp;family=VT323&amp;display=swap" />
+    @* A ordem importa: o Bootstrap vem primeiro e o nosso tema depois, para o tema "ganhar". *@
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/sprites.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/LojaRetro.styles.css" asp-append-version="true" />
+</head>
+<body>
+    <header>
+        @* HUD: placar no estilo dos jogos. É enfeite (aria-hidden esconde dos leitores de tela),
+           mas a moeda mostra o número real de itens no carrinho. *@
+        <div class="hud" aria-hidden="true">
+            <span>1UP <b>000000</b></span>
+            <span class="hud-recorde">HI-SCORE <b>999990</b></span>
+            <span class="hud-vidas">
+                <i class="sprite sprite-coracao"></i>
+                <i class="sprite sprite-coracao"></i>
+                <i class="sprite sprite-coracao-vazio"></i>
+                <i class="sprite sprite-moeda girando"></i>
+                @* Contador de verdade: quantas unidades há no carrinho (View Component). *@
+                <span>x<b>@await Component.InvokeAsync("ContadorCarrinho")</b></span>
+            </span>
+        </div>
+
+        <nav class="navbar navbar-expand-sm navbar-dark menu-principal">
+            <div class="container">
+                <a class="navbar-brand logo" asp-area="" asp-controller="Home" asp-action="Index">
+                    <i class="sprite sprite-cartucho"></i>
+                    <span class="visually-hidden">LojaRetro</span>
+                    <b aria-hidden="true">LOJA<span>RETRO</span></b>
+                </a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
+                        aria-expanded="false" aria-label="Abrir menu">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
+                    <ul class="navbar-nav flex-grow-1">
+                        <li class="nav-item">
+                            <a class="nav-link" asp-area="" asp-controller="Home" asp-action="Index">Início</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" asp-area="" asp-controller="Loja" asp-action="Index">Loja</a>
+                        </li>
+                    </ul>
+                    <partial name="_LoginPartial" />
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <div class="container">
+        @* Por padrão o conteúdo fica dentro de uma "janela de diálogo" (.tela).
+           Uma página pode trocar isso definindo ViewData["ClasseMain"] (a Home faz isso). *@
+        <main role="main" class="tela @ViewData["ClasseMain"]">
+            <partial name="_Mensagens" />
+            @RenderBody()
+        </main>
+    </div>
+
+    <footer class="rodape">
+        <div class="chao" aria-hidden="true"></div>
+        <div class="rodape-fundo">
+            <div class="container rodape-conteudo">
+                <span>&copy; @DateTime.Now.Year LojaRetro</span>
+                <span>Continue? <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacidade</a></span>
+            </div>
+        </div>
+    </footer>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

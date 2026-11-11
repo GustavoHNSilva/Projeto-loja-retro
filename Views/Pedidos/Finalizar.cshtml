@@ -1,0 +1,116 @@
+@model FinalizarPedidoViewModel
+@{
+    ViewData["Title"] = "Finalizar compra";
+}
+
+<h1>Finalizar compra</h1>
+
+<div class="row g-5">
+    @* ----- Endereço de entrega ----- *@
+    <div class="col-lg-7">
+        <form asp-action="Finalizar" method="post">
+            <h2>Endereço de entrega</h2>
+            <span asp-validation-for="EnderecoId" class="text-danger d-block"></span>
+
+            @* Endereços já salvos: um botão de opção (radio) para cada. *@
+            @foreach (var endereco in Model.Enderecos)
+            {
+                <div class="form-check mb-2">
+                    <input class="form-check-input" type="radio" name="EnderecoId" id="endereco-@(endereco.Id)"
+                           value="@endereco.Id" checked="@(Model.EnderecoId == endereco.Id)" />
+                    <label class="form-check-label" for="endereco-@(endereco.Id)">
+                        @endereco.Rua, @endereco.Numero @endereco.Complemento - @endereco.Cidade/@endereco.Estado - CEP @endereco.Cep
+                    </label>
+                </div>
+            }
+            @if (Model.Enderecos.Count > 0)
+            {
+                @* value="" chega no servidor como EnderecoId = null, que significa "endereço novo". *@
+                <div class="form-check mb-3">
+                    <input class="form-check-input" type="radio" name="EnderecoId" id="endereco-novo"
+                           value="" checked="@(Model.EnderecoId == null)" />
+                    <label class="form-check-label" for="endereco-novo">Entregar em outro endereço</label>
+                </div>
+            }
+
+            <fieldset id="campos-endereco" class="campos-endereco">
+                <legend>Novo endereço</legend>
+                <div class="row g-3">
+                    <div class="col-sm-4">
+                        <label asp-for="Cep" class="form-label"></label>
+                        <input asp-for="Cep" class="form-control" placeholder="00000-000" autocomplete="postal-code" />
+                        <span asp-validation-for="Cep" class="text-danger"></span>
+                    </div>
+                    <div class="col-sm-8">
+                        <label asp-for="Rua" class="form-label"></label>
+                        <input asp-for="Rua" class="form-control" autocomplete="address-line1" />
+                        <span asp-validation-for="Rua" class="text-danger"></span>
+                    </div>
+                    <div class="col-sm-4">
+                        <label asp-for="Numero" class="form-label"></label>
+                        <input asp-for="Numero" class="form-control" />
+                        <span asp-validation-for="Numero" class="text-danger"></span>
+                    </div>
+                    <div class="col-sm-8">
+                        <label asp-for="Complemento" class="form-label"></label>
+                        <input asp-for="Complemento" class="form-control" autocomplete="address-line2" />
+                        <span asp-validation-for="Complemento" class="text-danger"></span>
+                    </div>
+                    <div class="col-sm-8">
+                        <label asp-for="Cidade" class="form-label"></label>
+                        <input asp-for="Cidade" class="form-control" autocomplete="address-level2" />
+                        <span asp-validation-for="Cidade" class="text-danger"></span>
+                    </div>
+                    <div class="col-sm-4">
+                        <label asp-for="Estado" class="form-label"></label>
+                        <input asp-for="Estado" class="form-control" maxlength="2" placeholder="SP" autocomplete="address-level1" />
+                        <span asp-validation-for="Estado" class="text-danger"></span>
+                    </div>
+                </div>
+            </fieldset>
+
+            <div class="acoes">
+                <a asp-controller="Carrinho" asp-action="Index" class="btn btn-secondary">Voltar ao carrinho</a>
+                <button type="submit" class="btn btn-lg btn-primary">Confirmar pedido</button>
+            </div>
+        </form>
+    </div>
+
+    @* ----- Resumo do pedido ----- *@
+    <div class="col-lg-5">
+        <h2>Resumo</h2>
+        <ul class="resumo">
+            @foreach (var item in Model.Itens)
+            {
+                <li>
+                    <span>@item.Quantidade x @(item.Produto!.Nome)</span>
+                    <span>@((item.Quantidade * item.Produto.Preco).ToString("C"))</span>
+                </li>
+            }
+            <li class="resumo-total">
+                <span>Total</span>
+                <span class="preco">@Model.Total.ToString("C")</span>
+            </li>
+        </ul>
+        <p class="text-muted">
+            O pagamento ainda não é feito pelo site: o pedido fica como
+            "Aguardando pagamento" até a loja confirmar.
+        </p>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        // Esconde os campos de "novo endereço" quando um endereço salvo está marcado.
+        var campos = document.getElementById("campos-endereco");
+        var opcoes = document.querySelectorAll("input[name='EnderecoId']");
+        function atualizarCampos() {
+            var marcada = document.querySelector("input[name='EnderecoId']:checked");
+            // Sem endereços salvos não existem opções: os campos ficam sempre visíveis.
+            campos.hidden = opcoes.length > 0 && marcada !== null && marcada.value !== "";
+        }
+        opcoes.forEach(function (opcao) { opcao.addEventListener("change", atualizarCampos); });
+        atualizarCampos();
+    </script>
+}

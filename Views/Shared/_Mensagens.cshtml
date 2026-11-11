@@ -1,0 +1,10 @@
+@* Mostra os recados deixados pelos controllers em TempData["Sucesso"] e TempData["Erro"].
+   É incluída no _Layout, então funciona em todas as páginas. *@
+@if (TempData["Sucesso"] is string sucesso)
+{
+    <div class="alert alert-success" role="status">@sucesso</div>
+}
+@if (TempData["Erro"] is string erro)
+{
+    <div class="alert alert-danger" role="alert">@erro</div>
+}

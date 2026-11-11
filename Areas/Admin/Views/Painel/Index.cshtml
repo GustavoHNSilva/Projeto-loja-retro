@@ -1,0 +1,33 @@
+@{
+    ViewData["Title"] = "Painel";
+}
+
+<h1>Painel da loja</h1>
+
+@* Os números vêm do PainelController pelo ViewBag. Cada cartão leva à lista correspondente. *@
+<section class="painel-numeros">
+    <a class="painel-numero" asp-controller="Produtos" asp-action="Index">
+        <i class="sprite sprite-cartucho" aria-hidden="true"></i>
+        <strong>@ViewBag.ProdutosAtivos</strong>
+        <span>produtos ativos</span>
+    </a>
+    <a class="painel-numero" asp-controller="Produtos" asp-action="Index">
+        <i class="sprite sprite-coracao-vazio" aria-hidden="true"></i>
+        <strong>@ViewBag.Esgotados</strong>
+        <span>esgotados</span>
+    </a>
+    <a class="painel-numero" asp-controller="Pedidos" asp-action="Index" asp-route-status="@StatusPedido.AguardandoPagamento">
+        <i class="sprite sprite-moeda" aria-hidden="true"></i>
+        <strong>@ViewBag.Aguardando</strong>
+        <span>aguardando pagamento</span>
+    </a>
+    <a class="painel-numero" asp-controller="Pedidos" asp-action="Index" asp-route-status="@StatusPedido.Pago">
+        <i class="sprite sprite-estrela" aria-hidden="true"></i>
+        <strong>@ViewBag.ParaEnviar</strong>
+        <span>pagos, para enviar</span>
+    </a>
+</section>
+
+<div class="acoes">
+    <a asp-controller="Produtos" asp-action="Criar" class="btn btn-primary">Cadastrar produto</a>
+</div>

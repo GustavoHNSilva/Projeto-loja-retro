@@ -1,0 +1,3 @@
+﻿/* CSS "isolado" do _Layout.cshtml: regras escritas aqui só valem para os
+   elementos do próprio layout. Os estilos que vinham do modelo padrão foram
+   removidos, porque todo o visual do site agora está em wwwroot/css/site.css. */

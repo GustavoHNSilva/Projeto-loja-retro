@@ -1,0 +1,136 @@
+@model ProdutoFormViewModel
+@{
+    // Esta view serve para Criar (Id = 0) e para Editar (Id > 0).
+    var editando = Model.Id > 0;
+    ViewData["Title"] = editando ? "Editar produto" : "Novo produto";
+}
+
+<p><a asp-action="Index">&laquo; Produtos</a></p>
+<h1>@ViewData["Title"]</h1>
+
+@* enctype="multipart/form-data" é obrigatório em formulários que enviam arquivos.
+   asp-action aponta para a action certa (Criar ou Editar) conforme o caso; na edição,
+   o id do produto já está na URL da página e é reaproveitado automaticamente. *@
+<form asp-action="@(editando ? "Editar" : "Criar")" method="post" enctype="multipart/form-data">
+    <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
+
+    <div class="row g-3">
+        <div class="col-md-8">
+            <label asp-for="Nome" class="form-label"></label>
+            <input asp-for="Nome" class="form-control" />
+            <span asp-validation-for="Nome" class="text-danger"></span>
+        </div>
+        <div class="col-md-4">
+            <label asp-for="Condicao" class="form-label"></label>
+            <select asp-for="Condicao" class="form-select">
+                @foreach (var condicao in CondicaoProduto.Todas)
+                {
+                    <option value="@condicao">@condicao</option>
+                }
+            </select>
+            <span asp-validation-for="Condicao" class="text-danger"></span>
+        </div>
+
+        <div class="col-md-6">
+            <label asp-for="PlataformaId" class="form-label"></label>
+            @* asp-for no <select> já marca sozinho a opção que está salva. *@
+            <select asp-for="PlataformaId" class="form-select">
+                <option value="">Escolha...</option>
+                @foreach (var plataforma in Model.Plataformas)
+                {
+                    <option value="@plataforma.Id">@plataforma.Nome</option>
+                }
+            </select>
+            <span asp-validation-for="PlataformaId" class="text-danger"></span>
+        </div>
+        <div class="col-md-6">
+            <label asp-for="CategoriaId" class="form-label"></label>
+            <select asp-for="CategoriaId" class="form-select">
+                <option value="">Escolha...</option>
+                @foreach (var categoria in Model.Categorias)
+                {
+                    <option value="@categoria.Id">@categoria.Nome</option>
+                }
+            </select>
+            <span asp-validation-for="CategoriaId" class="text-danger"></span>
+        </div>
+
+        <div class="col-sm-6 col-md-3">
+            <label asp-for="Preco" class="form-label"></label>
+            @* type="text" (e não "number") para aceitar a vírgula: 99,90.
+               inputmode="decimal" abre o teclado numérico no celular. *@
+            @* asp-format mostra sempre duas casas decimais: 1299,90 em vez de 1299,9. *@
+            <input asp-for="Preco" asp-format="{0:0.00}" type="text" inputmode="decimal" class="form-control" placeholder="0,00" />
+            <span asp-validation-for="Preco" class="text-danger"></span>
+        </div>
+        <div class="col-sm-6 col-md-3">
+            <label asp-for="Estoque" class="form-label"></label>
+            <input asp-for="Estoque" type="number" min="0" class="form-control" />
+            <span asp-validation-for="Estoque" class="text-danger"></span>
+        </div>
+        <div class="col-md-6 d-flex align-items-end">
+            <div class="form-check mb-2">
+                <input asp-for="Ativo" class="form-check-input" />
+                <label asp-for="Ativo" class="form-check-label"></label>
+            </div>
+        </div>
+
+        <div class="col-12">
+            <label asp-for="Descricao" class="form-label"></label>
+            <textarea asp-for="Descricao" class="form-control" rows="5"></textarea>
+            <span asp-validation-for="Descricao" class="text-danger"></span>
+        </div>
+
+        <div class="col-12">
+            <label asp-for="NovasImagens" class="form-label"></label>
+            @* multiple = permite escolher vários arquivos; accept = filtra os tipos na janela de seleção. *@
+            <input asp-for="NovasImagens" type="file" multiple accept=".jpg,.jpeg,.png,.webp,.gif" class="form-control" />
+            <div class="form-text text-muted">JPG, PNG, WEBP ou GIF, até 2 MB cada. A primeira foto vira a capa.</div>
+            <span asp-validation-for="NovasImagens" class="text-danger"></span>
+        </div>
+    </div>
+
+    <div class="acoes">
+        <a asp-action="Index" class="btn btn-secondary">Cancelar</a>
+        <button type="submit" class="btn btn-lg btn-primary">Salvar</button>
+    </div>
+</form>
+
+@* Fotos já salvas (só na edição). Ficam FORA do formulário principal porque cada
+   botão é um formulário próprio, e o HTML não permite um <form> dentro de outro. *@
+@if (editando && Model.Imagens.Count > 0)
+{
+    <hr />
+    <h2>Fotos do produto</h2>
+    <div class="fotos-admin">
+        @foreach (var imagem in Model.Imagens.OrderByDescending(i => i.Principal))
+        {
+            <div class="foto-admin">
+                <div class="produto-foto">
+                    <img src="@imagem.Caminho" alt="Foto do produto" />
+                    @if (imagem.Principal)
+                    {
+                        <span class="etiqueta etiqueta-novo">Capa</span>
+                    }
+                </div>
+                <div class="acoes-linha">
+                    @if (!imagem.Principal)
+                    {
+                        <form asp-action="DefinirPrincipal" method="post">
+                            <input type="hidden" name="imagemId" value="@imagem.Id" />
+                            <button type="submit" class="btn btn-sm btn-secondary">Usar de capa</button>
+                        </form>
+                    }
+                    <form asp-action="RemoverImagem" method="post" onsubmit="return confirm('Remover esta foto?');">
+                        <input type="hidden" name="imagemId" value="@imagem.Id" />
+                        <button type="submit" class="btn btn-sm btn-danger">Remover</button>
+                    </form>
+                </div>
+            </div>
+        }
+    </div>
+}
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

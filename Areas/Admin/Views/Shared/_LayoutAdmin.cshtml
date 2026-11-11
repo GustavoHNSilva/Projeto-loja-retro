@@ -1,0 +1,23 @@
+@* Layout "aninhado": acrescenta o menu do painel e depois entrega tudo para o
+   layout principal do site. Assim o menu do admin fica escrito num lugar só. *@
+@{
+    Layout = "/Views/Shared/_Layout.cshtml";
+    // Nome do controller atual, para destacar a aba em que o admin está.
+    var atual = ViewContext.RouteData.Values["controller"]?.ToString();
+}
+
+<nav class="admin-menu" aria-label="Painel administrativo">
+    <span class="admin-menu-titulo">Painel</span>
+    <a asp-area="Admin" asp-controller="Painel" asp-action="Index" class="@(atual == "Painel" ? "ativo" : "")">Resumo</a>
+    <a asp-area="Admin" asp-controller="Produtos" asp-action="Index" class="@(atual == "Produtos" ? "ativo" : "")">Produtos</a>
+    <a asp-area="Admin" asp-controller="Pedidos" asp-action="Index" class="@(atual == "Pedidos" ? "ativo" : "")">Pedidos</a>
+    <a asp-area="Admin" asp-controller="Plataformas" asp-action="Index" class="@(atual == "Plataformas" ? "ativo" : "")">Plataformas</a>
+    <a asp-area="Admin" asp-controller="Categorias" asp-action="Index" class="@(atual == "Categorias" ? "ativo" : "")">Categorias</a>
+</nav>
+
+@RenderBody()
+
+@* Repassa a seção de scripts das views para o layout principal. *@
+@section Scripts {
+    @await RenderSectionAsync("Scripts", required: false)
+}

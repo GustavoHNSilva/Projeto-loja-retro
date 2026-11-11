@@ -1,0 +1,11 @@
+@model Pedido
+@{
+    ViewData["Title"] = $"Pedido #{Model.Id}";
+}
+
+<p><a asp-action="Index">&laquo; Meus pedidos</a></p>
+
+<h1>Pedido #@Model.Id</h1>
+<p><partial name="_StatusPedido" model="Model.Status" /></p>
+
+<partial name="_ItensPedido" model="Model" />

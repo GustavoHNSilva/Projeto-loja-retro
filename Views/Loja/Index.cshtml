@@ -1,0 +1,73 @@
+@model VitrineViewModel
+@{
+    ViewData["Title"] = "Loja";
+    ViewData["ClasseMain"] = "tela-livre"; // sem a "janela": a vitrine usa a página inteira
+}
+
+<h1 class="pagina-titulo">Loja</h1>
+
+@* Filtros. method="get" faz os campos irem para a URL (/Loja?busca=...&plataformaId=...),
+   então dá para copiar o link de uma busca ou voltar com o botão do navegador. *@
+<form method="get" asp-action="Index" class="filtros">
+    <div class="filtro-busca">
+        <label for="busca" class="form-label">Buscar</label>
+        <input id="busca" name="busca" value="@Model.Busca" class="form-control" placeholder="Nome do produto" />
+    </div>
+    <div>
+        <label for="plataformaId" class="form-label">Plataforma</label>
+        <select id="plataformaId" name="plataformaId" class="form-select">
+            <option value="">Todas</option>
+            @foreach (var plataforma in Model.Plataformas)
+            {
+                @* selected="@(true/false)": o Razor só escreve o atributo quando é verdadeiro. *@
+                <option value="@plataforma.Id" selected="@(plataforma.Id == Model.PlataformaId)">@plataforma.Nome</option>
+            }
+        </select>
+    </div>
+    <div>
+        <label for="categoriaId" class="form-label">Categoria</label>
+        <select id="categoriaId" name="categoriaId" class="form-select">
+            <option value="">Todas</option>
+            @foreach (var categoria in Model.Categorias)
+            {
+                <option value="@categoria.Id" selected="@(categoria.Id == Model.CategoriaId)">@categoria.Nome</option>
+            }
+        </select>
+    </div>
+    <div class="filtros-botoes">
+        <button type="submit" class="btn btn-primary">Filtrar</button>
+        @if (Model.TemFiltro)
+        {
+            <a asp-action="Index" class="btn btn-secondary">Limpar</a>
+        }
+    </div>
+</form>
+
+@if (Model.Produtos.Count == 0)
+{
+    <div class="vazio">
+        <i class="sprite sprite-cartucho" aria-hidden="true"></i>
+        @if (Model.TemFiltro)
+        {
+            <p>Nenhum produto encontrado com esses filtros.</p>
+        }
+        else
+        {
+            <p>Ainda não há produtos à venda. Volte em breve!</p>
+        }
+        @if (User.IsInRole("Admin"))
+        {
+            <a asp-area="Admin" asp-controller="Produtos" asp-action="Criar" class="btn btn-primary">Cadastrar produto</a>
+        }
+    </div>
+}
+else
+{
+    <p class="contagem">@Model.Produtos.Count produto(s)</p>
+    <section class="vitrine">
+        @foreach (var produto in Model.Produtos)
+        {
+            <partial name="_CartaoProduto" model="produto" />
+        }
+    </section>
+}

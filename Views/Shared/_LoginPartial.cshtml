@@ -1,0 +1,43 @@
+@* Lado direito do menu: muda conforme a pessoa está logada ou não.
+   asp-area="" em cada link garante que ele funcione também de dentro do painel /Admin. *@
+@using Microsoft.AspNetCore.Identity
+@inject SignInManager<Usuario> SignInManager
+
+<ul class="navbar-nav">
+@if (SignInManager.IsSignedIn(User))
+{
+    @* User.IsInRole confere o perfil do usuário logado. *@
+    @if (User.IsInRole("Admin"))
+    {
+        <li class="nav-item">
+            <a class="nav-link" asp-area="Admin" asp-controller="Painel" asp-action="Index">Admin</a>
+        </li>
+    }
+    <li class="nav-item">
+        <a class="nav-link" asp-area="" asp-controller="Carrinho" asp-action="Index">
+            Carrinho (@await Component.InvokeAsync("ContadorCarrinho"))
+        </a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link" asp-area="" asp-controller="Pedidos" asp-action="Index">Pedidos</a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link" asp-area="Identity" asp-page="/Account/Manage/Index" title="@User.Identity?.Name">Conta</a>
+    </li>
+    <li class="nav-item">
+        @* Logout precisa ser POST (com token antifalsificação), por isso é um formulário. *@
+        <form class="form-inline" asp-area="Identity" asp-page="/Account/Logout" asp-route-returnUrl="@Url.Action("Index", "Home", new { area = "" })">
+            <button type="submit" class="nav-link btn btn-link">Sair</button>
+        </form>
+    </li>
+}
+else
+{
+    <li class="nav-item">
+        <a class="nav-link" asp-area="Identity" asp-page="/Account/Register">Cadastrar</a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link" asp-area="Identity" asp-page="/Account/Login">Entrar</a>
+    </li>
+}
+</ul>

@@ -1,0 +1,35 @@
+@model Pedido
+@{
+    ViewData["Title"] = $"Pedido #{Model.Id}";
+}
+
+<p><a asp-action="Index">&laquo; Pedidos</a></p>
+
+<h1>Pedido #@Model.Id</h1>
+<p>
+    <partial name="_StatusPedido" model="Model.Status" />
+</p>
+<p>
+    <strong>Cliente:</strong> @Model.Usuario?.NomeCompleto (@Model.Usuario?.Email)
+</p>
+
+@* Mesma partial usada na tela do cliente: endereço + itens + total. *@
+<partial name="_ItensPedido" model="Model" />
+
+@if (Model.Status != StatusPedido.Cancelado)
+{
+    <hr />
+    <h2>Alterar status</h2>
+    <form asp-action="AlterarStatus" method="post" class="form-linha">
+        <input type="hidden" name="id" value="@Model.Id" />
+        <label for="status" class="visually-hidden">Novo status</label>
+        <select id="status" name="status" class="form-select">
+            @foreach (var status in StatusPedido.Todos)
+            {
+                <option value="@status" selected="@(status == Model.Status)">@status</option>
+            }
+        </select>
+        <button type="submit" class="btn btn-primary">Salvar</button>
+    </form>
+    <p class="text-muted mt-3">Ao cancelar, os itens voltam para o estoque e o pedido não pode ser reaberto.</p>
+}

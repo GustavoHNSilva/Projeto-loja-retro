@@ -1,0 +1,27 @@
+@model Produto
+@* Cartão de um produto na vitrine. É uma "partial": um pedaço de view reutilizável.
+   Uso: <partial name="_CartaoProduto" model="produto" /> *@
+<a class="produto-cartao" asp-controller="Loja" asp-action="Detalhes" asp-route-id="@Model.Id">
+    <div class="produto-foto">
+        @if (Model.FotoPrincipal != null)
+        {
+            <img src="@Model.FotoPrincipal" alt="" loading="lazy" />
+        }
+        else
+        {
+            @* Sem foto cadastrada: mostra o cartucho pixelado no lugar. *@
+            <i class="sprite sprite-cartucho" aria-hidden="true"></i>
+        }
+        <span class="etiqueta etiqueta-@(Model.Condicao.ToLowerInvariant())">@Model.Condicao</span>
+    </div>
+    <div class="produto-info">
+        <span class="produto-plataforma">@Model.Plataforma?.Nome</span>
+        <h3>@Model.Nome</h3>
+        @* ToString("C") formata como moeda da cultura atual: R$ 99,90 *@
+        <span class="preco">@Model.Preco.ToString("C")</span>
+        @if (Model.Estoque < 1)
+        {
+            <span class="esgotado">ESGOTADO</span>
+        }
+    </div>
+</a>

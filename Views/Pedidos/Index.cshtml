@@ -1,0 +1,45 @@
+@model List<Pedido>
+@{
+    ViewData["Title"] = "Meus pedidos";
+}
+
+<h1>Meus pedidos</h1>
+
+@if (Model.Count == 0)
+{
+    <div class="vazio">
+        <i class="sprite sprite-estrela" aria-hidden="true"></i>
+        <p>Você ainda não fez nenhum pedido.</p>
+        <a asp-controller="Loja" asp-action="Index" class="btn btn-primary">Ir para a loja</a>
+    </div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead>
+                <tr>
+                    <th>Pedido</th>
+                    <th>Data</th>
+                    <th>Itens</th>
+                    <th>Total</th>
+                    <th>Status</th>
+                    <th><span class="visually-hidden">Ações</span></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var pedido in Model)
+                {
+                    <tr>
+                        <td>#@pedido.Id</td>
+                        <td>@pedido.CriadoEm.ToString("dd/MM/yyyy HH:mm")</td>
+                        <td>@pedido.ItensPedido.Sum(i => i.Quantidade)</td>
+                        <td>@pedido.Total.ToString("C")</td>
+                        <td><partial name="_StatusPedido" model="pedido.Status" /></td>
+                        <td><a asp-action="Detalhes" asp-route-id="@pedido.Id" class="btn btn-sm btn-secondary">Ver</a></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

@@ -1,0 +1,1137 @@
+/* ==========================================================================
+   LojaRetro - tema "fliperama à noite"
+   --------------------------------------------------------------------------
+   Este arquivo é carregado DEPOIS do Bootstrap, então as regras daqui
+   "ganham" das dele. A ideia do tema:
+     - tudo é feito de "pixels" de 4px: bordas retas, sem cantos arredondados;
+     - sombras duras (sem desfoque), como nos jogos de 8 e 16 bits;
+     - fontes pixeladas e uma leve textura de TV de tubo por cima da página.
+   Os desenhos (coração, moeda, cartucho...) ficam em sprites.css.
+   ========================================================================== */
+
+
+/* ---------- 1. Variáveis do tema ----------
+   Variáveis CSS (começam com --) guardam valores para reutilizar com var().
+   Mudando uma cor aqui, ela muda no site inteiro. */
+:root {
+  --noite: #12102b;        /* fundo da página */
+  --painel: #1d1a45;       /* fundo de caixas e do menu */
+  --painel-claro: #2a2666; /* caixa em destaque */
+  --preto: #07061a;
+  --creme: #f4f1de;        /* texto principal (o "branco" do tema) */
+  --fraco: #a9a5d6;        /* texto secundário */
+  --amarelo: #ffcf33;
+  --amarelo-sombra: #c98300;
+  --vermelho: #ff4d6d;
+  --vermelho-sombra: #b3243f;
+  --ciano: #38e8ff;
+  --ciano-sombra: #1493a8;
+  --verde: #58f29b;
+  --verde-sombra: #1f9c59;
+  --roxo: #9b5cff;
+  --roxo-sombra: #5b2bb5;
+
+  --fonte-titulo: "Press Start 2P", "Courier New", monospace;
+  --fonte-corpo: "VT323", "Courier New", monospace;
+
+  /* Tamanho de 1 "pixel de jogo". Bordas e sombras usam múltiplos dele. */
+  --px: 4px;
+
+  /* O Bootstrap usa esta variável na classe .text-danger (mensagens de erro
+     dos formulários). Trocamos pelo vermelho do tema (em formato R, G, B). */
+  --bs-danger-rgb: 255, 77, 109;
+}
+
+
+/* ---------- 2. Base da página ---------- */
+html {
+  font-size: 16px;
+}
+
+body {
+  /* Coluna flexível com altura mínima da tela: empurra o rodapé para baixo. */
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  color: var(--creme);
+  font-family: var(--fonte-corpo);
+  font-size: 1.375rem;   /* a VT323 é estreita, por isso um tamanho maior */
+  line-height: 1.3;
+  /* Céu estrelado: um azulejo pequeno (sprites.css) repetido pela página. */
+  background-color: var(--noite);
+  background-image: var(--spr-ceu);
+  background-size: 256px 256px;
+}
+
+/* Efeito de TV de tubo: uma camada fixa por cima de tudo com linhas
+   horizontais escuras + cantos escurecidos. pointer-events: none faz os
+   cliques "atravessarem" a camada. */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  pointer-events: none;
+  background:
+    repeating-linear-gradient(to bottom, transparent 0 2px, rgba(0, 0, 0, .16) 2px 4px),
+    radial-gradient(ellipse at center, transparent 55%, rgba(0, 0, 0, .4) 100%);
+}
+
+/* Cor do texto quando o usuário seleciona com o mouse. */
+::selection {
+  background: var(--amarelo);
+  color: var(--preto);
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--fonte-titulo);
+  line-height: 1.5;
+  color: var(--amarelo);
+  /* Sombra dura: deslocada 3px, sem desfoque. */
+  text-shadow: 3px 3px 0 var(--preto);
+  margin-bottom: 1rem;
+}
+h1 { font-size: 1.5rem; }
+h2 { font-size: 1.1rem; color: var(--ciano); }
+h3 { font-size: .95rem; }
+h4, h5, h6 { font-size: .8rem; color: var(--creme); }
+
+a {
+  color: var(--ciano);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+a:hover {
+  color: var(--amarelo);
+}
+
+/* Linha divisória tracejada, feita de "pixels". */
+hr {
+  border: 0;
+  height: var(--px);
+  opacity: 1;
+  background: repeating-linear-gradient(90deg, var(--fraco) 0 8px, transparent 8px 16px);
+}
+
+.text-muted {
+  color: var(--fraco) !important; /* o Bootstrap usa !important aqui, então precisamos também */
+}
+
+
+/* ---------- 3. Sprites (figurinhas pixeladas) ----------
+   Uso no HTML: <i class="sprite sprite-moeda"></i>
+   Cada .sprite-xxx (em sprites.css) informa --w e --h, o tamanho do desenho
+   em pixels de jogo. --u é quantos px de tela vale cada pixel do desenho. */
+.sprite {
+  --u: 3px;
+  display: inline-block;
+  width: calc(var(--w) * var(--u));
+  height: calc(var(--h) * var(--u));
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  vertical-align: middle;
+}
+
+
+/* ---------- 4. Animações ----------
+   steps() faz a animação "pular" em quadros, sem suavizar - igual aos jogos antigos. */
+@keyframes piscar {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+@keyframes flutuar {
+  from { transform: translateY(0); }
+  to { transform: translateY(-8px); }
+}
+@keyframes girar-moeda {
+  0%, 100% { transform: scaleX(1); }
+  50% { transform: scaleX(.15); }
+}
+@keyframes correr-letreiro {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+.piscando { animation: piscar 1s steps(1) infinite; }
+.flutuando { animation: flutuar .8s steps(2) infinite alternate; }
+.girando { animation: girar-moeda .9s steps(4) infinite; }
+
+
+/* ---------- 5. HUD (placar no topo) ----------
+   HUD é a faixa de informações dos jogos: pontos, vidas, moedas.
+   Aqui é só enfeite; no futuro pode mostrar os itens do carrinho. */
+.hud {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding: .6rem 1rem;
+  background: var(--preto);
+  font-family: var(--fonte-titulo);
+  font-size: .625rem;
+  letter-spacing: 1px;
+  white-space: nowrap;
+}
+.hud b {
+  font-weight: normal;
+  color: var(--amarelo);
+}
+.hud-vidas {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.hud-vidas .sprite-moeda {
+  margin-left: 10px;
+}
+/* Em telas pequenas não cabe tudo: escondemos o recorde. */
+@media (max-width: 575px) {
+  .hud-recorde { display: none; }
+}
+
+
+/* ---------- 6. Menu principal ---------- */
+.menu-principal {
+  background: var(--painel);
+  border-top: var(--px) solid var(--roxo);
+  border-bottom: var(--px) solid var(--preto);
+  padding-top: .75rem;
+  padding-bottom: .75rem;
+}
+
+.menu-principal .logo,
+.menu-principal .logo:hover {
+  color: var(--amarelo); /* seletor reforçado para vencer o .navbar-dark .navbar-brand do Bootstrap */
+}
+.logo {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  font-family: var(--fonte-titulo);
+  font-size: 1rem;
+  color: var(--amarelo);
+  text-shadow: 3px 3px 0 var(--vermelho-sombra);
+}
+.logo:hover {
+  color: var(--amarelo);
+}
+.logo b {
+  font-weight: normal; /* a fonte pixelada não tem negrito de verdade */
+}
+.logo span {
+  color: var(--ciano);
+}
+
+/* Links do menu. O seletor é comprido de propósito: precisa ser tão
+   "específico" quanto o do Bootstrap (.navbar-dark .navbar-nav .nav-link). */
+.menu-principal .navbar-nav .nav-link {
+  position: relative;
+  padding: .5rem .75rem .5rem 1.75rem;
+  font-family: var(--fonte-titulo);
+  font-size: .7rem;
+  text-transform: uppercase;
+  color: var(--creme);
+}
+/* A setinha de "opção selecionada", escondida até passar o mouse. */
+.menu-principal .navbar-nav .nav-link::before {
+  content: "";
+  position: absolute;
+  left: .5rem;
+  top: 50%;
+  width: 10px;
+  height: 14px;
+  margin-top: -8px;
+  background: var(--spr-seta) no-repeat center / 100% 100%;
+  opacity: 0;
+}
+.menu-principal .navbar-nav .nav-link:hover,
+.menu-principal .navbar-nav .nav-link:focus-visible {
+  color: var(--amarelo);
+}
+.menu-principal .navbar-nav .nav-link:hover::before,
+.menu-principal .navbar-nav .nav-link:focus-visible::before {
+  opacity: 1;
+  animation: piscar .6s steps(1) infinite;
+}
+
+/* Botão "hambúrguer" do menu no celular. */
+.menu-principal .navbar-toggler {
+  border: var(--px) solid var(--creme);
+  border-radius: 0;
+}
+
+
+/* ---------- 7. Caixa de conteúdo ("janela de diálogo") ----------
+   O <main> de todas as páginas vira uma caixa parecida com as de fala dos RPGs.
+   A página inicial usa .tela-livre para ficar sem a caixa. */
+.tela {
+  margin: 2.5rem var(--px) 3rem;
+  padding: 1.75rem 1.5rem;
+  background: var(--painel);
+  border: var(--px) solid var(--creme);
+  /* 1ª sombra: contorno preto por fora da borda. 2ª: sombra dura deslocada. */
+  box-shadow:
+    0 0 0 var(--px) var(--preto),
+    12px 12px 0 var(--px) rgba(0, 0, 0, .45);
+}
+.tela-livre {
+  margin: 0;
+  padding: 0;
+  background: none;
+  border: 0;
+  box-shadow: none;
+}
+
+
+/* ---------- 8. Botões ----------
+   Cada tipo de botão só troca três variáveis (cor, sombra, texto);
+   o desenho do botão é um só, logo abaixo. */
+.btn           { --btn-cor: var(--creme);    --btn-sombra: var(--fraco);            --btn-texto: var(--preto); }
+.btn-primary   { --btn-cor: var(--amarelo);  --btn-sombra: var(--amarelo-sombra);   --btn-texto: var(--preto); }
+.btn-secondary { --btn-cor: var(--roxo);     --btn-sombra: var(--roxo-sombra);      --btn-texto: var(--creme); }
+.btn-success   { --btn-cor: var(--verde);    --btn-sombra: var(--verde-sombra);     --btn-texto: var(--preto); }
+.btn-info      { --btn-cor: var(--ciano);    --btn-sombra: var(--ciano-sombra);     --btn-texto: var(--preto); }
+.btn-danger    { --btn-cor: var(--vermelho); --btn-sombra: var(--vermelho-sombra);  --btn-texto: var(--preto); }
+
+/* Listamos os estados (:hover, :focus...) porque o Bootstrap define cores
+   para cada um deles; assim garantimos que as nossas valem em todos. */
+.btn,
+.btn:hover,
+.btn:focus,
+.btn:active,
+.btn:active:focus,
+.btn:disabled {
+  padding: .9rem 1.25rem;
+  border: 0;
+  border-radius: 0;
+  font-family: var(--fonte-titulo);
+  font-size: .75rem;
+  line-height: 1.4;
+  text-transform: uppercase;
+  color: var(--btn-texto);
+  background-color: var(--btn-cor);
+  transition: none;
+  /* A 1ª sombra (inset) escurece a base e a direita = relevo.
+     As outras quatro formam a borda preta com os cantos "comidos",
+     o truque clássico para parecer pixel art. */
+  box-shadow:
+    inset calc(var(--px) * -1) calc(var(--px) * -1) 0 0 var(--btn-sombra),
+    calc(var(--px) * -1) 0 0 0 var(--preto),
+    var(--px) 0 0 0 var(--preto),
+    0 calc(var(--px) * -1) 0 0 var(--preto),
+    0 var(--px) 0 0 var(--preto);
+}
+.btn:hover {
+  filter: brightness(1.12);
+}
+/* Ao clicar, o relevo inverte: parece que o botão afundou. */
+.btn:active,
+.btn:active:focus {
+  box-shadow:
+    inset var(--px) var(--px) 0 0 var(--btn-sombra),
+    calc(var(--px) * -1) 0 0 0 var(--preto),
+    var(--px) 0 0 0 var(--preto),
+    0 calc(var(--px) * -1) 0 0 var(--preto),
+    0 var(--px) 0 0 var(--preto);
+}
+/* Contorno para quem navega pelo teclado (tecla Tab). */
+.btn:focus-visible {
+  outline: var(--px) dashed var(--ciano);
+  outline-offset: 6px;
+}
+.btn-lg,
+.btn-lg:hover,
+.btn-lg:focus,
+.btn-lg:active,
+.btn-lg:active:focus {
+  padding: 1.1rem 1.5rem;
+  font-size: .85rem;
+}
+
+/* .btn-link é um botão com cara de link (ex.: o "Sair" do menu): sem caixa. */
+.btn-link,
+.btn-link:hover,
+.btn-link:focus,
+.btn-link:active,
+.btn-link:active:focus {
+  background-color: transparent;
+  box-shadow: none;
+  filter: none;
+  color: var(--ciano);
+}
+
+
+/* ---------- 9. Formulários (login, cadastro...) ---------- */
+.form-control,
+.form-select {
+  border: var(--px) solid var(--creme);
+  border-radius: 0;
+  background-color: var(--preto);
+  color: var(--creme);
+  font-family: var(--fonte-corpo);
+  font-size: 1.375rem;
+}
+.form-control:focus,
+.form-select:focus {
+  border-color: var(--amarelo);
+  background-color: var(--preto);
+  color: var(--creme);
+  box-shadow: 0 0 0 var(--px) var(--amarelo-sombra);
+}
+.form-control::placeholder {
+  color: var(--fraco);
+}
+/* O navegador pinta de branco os campos preenchidos automaticamente;
+   esta sombra interna enorme "repinta" o fundo com a cor do tema. */
+.form-control:-webkit-autofill {
+  -webkit-text-fill-color: var(--creme);
+  box-shadow: 0 0 0 1000px var(--preto) inset;
+}
+
+.form-label,
+.form-floating > label {
+  color: var(--fraco);
+}
+/* Campos do Identity usam "form-floating" (o rótulo fica dentro do campo). */
+.form-floating > .form-control {
+  height: calc(3.75rem + 2px);
+}
+
+/* Caixa de seleção quadrada, com um "check" pixelado. */
+.form-check-input {
+  width: 1.25rem;
+  height: 1.25rem;
+  margin-top: .15rem;
+  border: 3px solid var(--creme);
+  border-radius: 0 !important;
+  background-color: var(--preto);
+}
+.form-check-input:checked {
+  background-color: var(--verde);
+  border-color: var(--creme);
+  background-image: var(--spr-check);
+  background-size: 70% 70%;
+}
+.form-check-input:focus {
+  border-color: var(--amarelo);
+  box-shadow: 0 0 0 var(--px) var(--amarelo-sombra);
+}
+
+
+/* ---------- 10. Outros componentes do Bootstrap ----------
+   Usados nas telas prontas do Identity e úteis para as próximas telas. */
+
+/* Menu lateral de "Gerenciar conta". */
+.nav-pills .nav-link {
+  border-radius: 0;
+  color: var(--creme);
+}
+.nav-pills .nav-link:hover {
+  color: var(--amarelo);
+}
+.nav-pills .nav-link.active {
+  background-color: var(--amarelo);
+  color: var(--preto);
+  box-shadow: var(--px) var(--px) 0 0 var(--preto);
+}
+
+/* Avisos. */
+.alert {
+  border: var(--px) solid var(--creme);
+  border-radius: 0;
+  background: var(--painel-claro);
+  color: var(--creme);
+}
+.alert-success { border-color: var(--verde); }
+.alert-danger  { border-color: var(--vermelho); }
+.alert-warning { border-color: var(--amarelo); }
+.alert-info    { border-color: var(--ciano); }
+
+/* Cartões. */
+.card {
+  border: var(--px) solid var(--creme);
+  border-radius: 0;
+  background: var(--painel);
+  color: var(--creme);
+  box-shadow: 0 0 0 var(--px) var(--preto), 8px 8px 0 var(--px) rgba(0, 0, 0, .45);
+}
+.card-header,
+.card-footer {
+  border-color: var(--creme);
+  border-radius: 0 !important;
+  background: var(--painel-claro);
+}
+
+/* Tabelas. */
+.table {
+  color: var(--creme);
+  border-color: var(--painel-claro);
+}
+.table th {
+  font-family: var(--fonte-titulo);
+  font-size: .65rem;
+  color: var(--ciano);
+  text-transform: uppercase;
+}
+.table > :not(caption) > * > * {
+  background: transparent;
+  color: inherit;
+}
+
+.badge {
+  border-radius: 0;
+  font-family: var(--fonte-titulo);
+  font-size: .55rem;
+  font-weight: normal;
+}
+
+
+/* ---------- 11. Página inicial: tela de título ---------- */
+.hero {
+  position: relative;
+  padding: 3.5rem 1rem 2.5rem;
+  text-align: center;
+}
+
+.hero-moeda {
+  margin-bottom: 1.5rem;
+  font-family: var(--fonte-titulo);
+  font-size: .75rem;
+  color: var(--creme);
+}
+
+.hero-titulo {
+  margin: 0 0 1.5rem;
+  /* clamp(mínimo, ideal, máximo): o título cresce junto com a tela. */
+  font-size: clamp(1.6rem, 7vw, 4rem);
+  line-height: 1.2;
+  color: var(--amarelo);
+  /* Duas sombras empilhadas dão a aparência de letra "em bloco". */
+  text-shadow:
+    var(--px) var(--px) 0 var(--vermelho),
+    calc(var(--px) * 2) calc(var(--px) * 2) 0 var(--preto);
+}
+.hero-titulo span {
+  color: var(--ciano);
+}
+
+.hero-texto {
+  max-width: 34rem;
+  margin: 0 auto 2rem;
+  color: var(--fraco);
+}
+
+/* Menu da tela de título ("Novo jogo" / "Continuar"). */
+.menu-titulo {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 1.1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  text-align: left;
+}
+.menu-titulo a {
+  position: relative;
+  display: block;
+  padding-left: 2.25rem;
+  font-family: var(--fonte-titulo);
+  font-size: .95rem;
+  color: var(--creme);
+  text-decoration: none;
+}
+.menu-titulo small {
+  display: block;
+  margin-top: .25rem;
+  font-family: var(--fonte-corpo);
+  font-size: 1.25rem;
+  color: var(--fraco);
+}
+.menu-titulo a::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 15px;
+  height: 21px;
+  background: var(--spr-seta) no-repeat center / 100% 100%;
+  opacity: 0;
+}
+.menu-titulo a:hover,
+.menu-titulo a:focus-visible {
+  color: var(--amarelo);
+}
+/* A seta aparece na opção sob o mouse; se o mouse não está no menu,
+   ela fica piscando na primeira opção, como numa tela de título. */
+.menu-titulo a:hover::before,
+.menu-titulo a:focus-visible::before,
+.menu-titulo:not(:hover):not(:focus-within) li:first-child a::before {
+  opacity: 1;
+  animation: piscar .7s steps(1) infinite;
+}
+
+.hero-jogador {
+  font-family: var(--fonte-titulo);
+  font-size: .85rem;
+  color: var(--verde);
+}
+
+/* Enfeites flutuando ao redor do título. A posição de cada um vem do HTML,
+   pelas variáveis --x e --y (ex.: style="--x: 8%; --y: 20%"). */
+.hero-enfeite {
+  --u: 5px;
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+}
+/* No celular os enfeites cobririam o texto, então somem. */
+@media (max-width: 767px) {
+  .hero-enfeite { display: none; }
+}
+
+/* Letreiro que corre de lado. A faixa tem o texto duas vezes; quando a
+   primeira cópia sai inteira da tela (-50%), a animação recomeça sem "salto". */
+.letreiro {
+  overflow: hidden;
+  border-top: var(--px) solid var(--preto);
+  border-bottom: var(--px) solid var(--preto);
+  background: var(--roxo-sombra);
+  font-family: var(--fonte-titulo);
+  font-size: .7rem;
+  color: var(--creme);
+  white-space: nowrap;
+}
+.letreiro-faixa {
+  display: inline-flex;
+  animation: correr-letreiro 28s linear infinite;
+}
+.letreiro-faixa span {
+  padding: .8rem 0;
+}
+
+/* "Selecione a fase": os quatro tipos de produto. */
+.fases-titulo {
+  margin: 3rem 0 2rem;
+  text-align: center;
+  font-size: 1rem;
+  color: var(--creme);
+}
+.fases {
+  display: grid;
+  /* Cria quantas colunas couberem, cada uma com no mínimo 13rem. */
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  gap: 2rem;
+  margin: 0 var(--px) 4rem;
+}
+.fase {
+  position: relative;
+  padding: 1.75rem 1rem 1.5rem;
+  text-align: center;
+  background: var(--painel);
+  border: var(--px) solid var(--creme);
+  box-shadow: 0 0 0 var(--px) var(--preto), 8px 8px 0 var(--px) rgba(0, 0, 0, .45);
+}
+.fase:hover {
+  border-color: var(--amarelo);
+  background: var(--painel-claro);
+  transform: translate(-4px, -4px);
+  box-shadow: 0 0 0 var(--px) var(--preto), 12px 12px 0 var(--px) rgba(0, 0, 0, .45);
+}
+.fase .sprite {
+  --u: 6px;
+  display: block;
+  margin: 1rem auto;
+}
+.fase-numero {
+  font-family: var(--fonte-titulo);
+  font-size: .6rem;
+  color: var(--ciano);
+}
+.fase h3 {
+  margin: 0 0 .5rem;
+  font-size: .8rem;
+}
+.fase p {
+  margin: 0;
+  color: var(--fraco);
+  line-height: 1.15;
+}
+/* Etiqueta torta no canto do cartão. */
+.selo {
+  position: absolute;
+  top: -14px;
+  right: -14px;
+  padding: .4rem .5rem;
+  background: var(--vermelho);
+  color: var(--preto);
+  font-family: var(--fonte-titulo);
+  font-size: .5rem;
+  transform: rotate(6deg);
+  box-shadow: 3px 3px 0 0 var(--preto);
+}
+
+
+/* ---------- 12. Rodapé ---------- */
+.rodape {
+  margin-top: auto; /* gruda o rodapé no fim da página, mesmo com pouco conteúdo */
+}
+/* O "chão" de tijolos onde o conteúdo se apoia. */
+.chao {
+  height: 32px;
+  background: var(--spr-tijolo) repeat-x;
+  background-size: 64px 32px;
+}
+.rodape-fundo {
+  background: var(--preto);
+}
+.rodape-conteudo {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: .75rem 2rem;
+  padding-top: 1.1rem;
+  padding-bottom: 1.1rem;
+  font-family: var(--fonte-titulo);
+  font-size: .6rem;
+  line-height: 1.8;
+  color: var(--fraco);
+}
+
+
+/* ---------- 13. Loja: filtros, vitrine e página do produto ---------- */
+.pagina-titulo {
+  margin: 2.5rem 0 1.5rem;
+  text-align: center;
+}
+
+/* Barra de filtros: uma grade com 4 colunas (busca mais larga). */
+.filtros {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr auto;
+  gap: 1rem 1.25rem;
+  align-items: end;
+  margin: 0 var(--px) 2rem;
+  padding: 1.25rem;
+  background: var(--painel);
+  border: var(--px) solid var(--creme);
+  box-shadow: 0 0 0 var(--px) var(--preto), 8px 8px 0 var(--px) rgba(0, 0, 0, .45);
+}
+.filtros .form-label {
+  margin-bottom: .25rem;
+}
+.filtros-botoes {
+  display: flex;
+  gap: 1rem;
+  padding: var(--px); /* espaço para a borda (sombra) dos botões não ser cortada */
+}
+/* Em telas menores a grade "quebra": busca e botões ocupam a linha inteira. */
+@media (max-width: 991px) {
+  .filtros { grid-template-columns: 1fr 1fr; }
+  .filtro-busca, .filtros-botoes { grid-column: 1 / -1; }
+}
+@media (max-width: 575px) {
+  .filtros { grid-template-columns: 1fr; }
+}
+
+.contagem {
+  margin: 0 var(--px) 1rem;
+  color: var(--fraco);
+}
+
+/* Grade de produtos: preenche a linha com cartões de pelo menos 13rem. */
+.vitrine {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
+  gap: 2rem;
+  margin: 0 var(--px) 4rem;
+}
+.produto-cartao {
+  display: flex;
+  flex-direction: column;
+  background: var(--painel);
+  border: var(--px) solid var(--creme);
+  box-shadow: 0 0 0 var(--px) var(--preto), 8px 8px 0 var(--px) rgba(0, 0, 0, .45);
+  color: var(--creme);
+  text-decoration: none;
+}
+.produto-cartao:hover {
+  border-color: var(--amarelo);
+  background: var(--painel-claro);
+  color: var(--creme);
+  transform: translate(-4px, -4px);
+  box-shadow: 0 0 0 var(--px) var(--preto), 12px 12px 0 var(--px) rgba(0, 0, 0, .45);
+}
+
+/* Moldura quadrada da foto. A imagem inteira aparece (contain), sem cortar. */
+.produto-foto {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 1;
+  overflow: hidden;
+  background: var(--preto);
+}
+.produto-foto img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+/* Cartucho pixelado que aparece quando o produto não tem foto. */
+.produto-foto .sprite {
+  --u: 8px;
+  opacity: .45;
+}
+.produto-cartao .produto-foto {
+  border-bottom: var(--px) solid var(--creme);
+}
+.produto-foto .etiqueta {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+}
+
+.produto-info {
+  display: flex;
+  flex-direction: column;
+  gap: .4rem;
+  padding: 1rem;
+}
+.produto-info h3 {
+  margin: 0;
+  font-size: .7rem;
+  line-height: 1.6;
+  color: var(--creme);
+  text-shadow: none;
+}
+.produto-plataforma {
+  font-family: var(--fonte-titulo);
+  font-size: .55rem;
+  text-transform: uppercase;
+  color: var(--ciano);
+}
+.preco {
+  font-family: var(--fonte-titulo);
+  font-size: .85rem;
+  color: var(--verde);
+}
+.preco-grande {
+  margin: 1rem 0;
+  font-size: 1.5rem;
+  text-shadow: 3px 3px 0 var(--preto);
+}
+.esgotado {
+  font-family: var(--fonte-titulo);
+  font-size: .65rem;
+  color: var(--vermelho);
+}
+
+/* Etiquetas: condição do produto e status do pedido. */
+.etiqueta {
+  display: inline-block;
+  padding: .35rem .5rem;
+  font-family: var(--fonte-titulo);
+  font-size: .5rem;
+  text-transform: uppercase;
+  color: var(--preto);
+  background: var(--creme);
+  box-shadow: 3px 3px 0 0 var(--preto);
+}
+.etiqueta-status { font-size: .55rem; }
+.etiqueta-novo, .etiqueta-pago { background: var(--verde); }
+.etiqueta-usado, .etiqueta-aguardando { background: var(--amarelo); }
+.etiqueta-lacrado, .etiqueta-enviado { background: var(--ciano); }
+.etiqueta-entregue { background: var(--roxo); color: var(--creme); }
+.etiqueta-cancelado { background: var(--vermelho); }
+
+/* Aviso de "nada por aqui" (vitrine sem produtos, carrinho vazio...). */
+.vazio {
+  padding: 3rem 1rem;
+  text-align: center;
+}
+.vazio .sprite {
+  --u: 8px;
+  display: block;
+  margin: 0 auto 1.5rem;
+  opacity: .7;
+}
+
+/* Página do produto. */
+.produto-foto-grande {
+  border: var(--px) solid var(--creme);
+  box-shadow: 0 0 0 var(--px) var(--preto);
+}
+.produto-foto-grande .sprite {
+  --u: 16px;
+}
+.miniaturas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 1rem;
+}
+.miniatura {
+  width: 72px;
+  height: 72px;
+  padding: 0;
+  border: var(--px) solid var(--fraco);
+  background: var(--preto);
+  cursor: pointer;
+}
+.miniatura:hover,
+.miniatura:focus-visible {
+  border-color: var(--amarelo);
+}
+.miniatura img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.descricao {
+  white-space: pre-line; /* respeita as quebras de linha digitadas no cadastro */
+}
+.form-comprar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 1.5rem;
+  margin: 1.5rem 0;
+  padding-right: var(--px);
+}
+.campo-quantidade {
+  width: 6rem;
+}
+
+
+/* ---------- 14. Carrinho, pedidos e peças de formulário ---------- */
+/* Foto pequena + nome do produto, usada nas tabelas. */
+.item-produto {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  color: var(--creme);
+  text-decoration: none;
+}
+.item-produto:hover {
+  color: var(--amarelo);
+}
+.produto-foto-mini {
+  flex: none;
+  width: 56px;
+  border: 3px solid var(--fraco);
+}
+.produto-foto-mini .sprite {
+  --u: 3px;
+}
+
+/* Campo + botão lado a lado. O gap deixa espaço para a borda dos botões. */
+.form-quantidade,
+.form-linha,
+.acoes-linha {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+.form-linha {
+  flex-wrap: wrap;
+  padding-right: var(--px);
+}
+.form-linha .form-control,
+.form-linha .form-select {
+  max-width: 22rem;
+}
+.form-linha .form-label {
+  margin: 0;
+  white-space: nowrap;
+}
+
+/* Linha de botões no fim de uma tela: um em cada ponta. */
+.acoes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1.5rem;
+  margin-top: 2rem;
+  padding: var(--px);
+}
+.titulo-com-acao {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1rem;
+  padding-right: var(--px);
+}
+
+/* Resumo do pedido na tela de finalizar. */
+.resumo {
+  margin: 0 0 1.5rem;
+  padding: 0;
+  list-style: none;
+}
+.resumo li {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: .5rem 0;
+  border-bottom: 2px dashed var(--painel-claro);
+}
+.resumo .resumo-total {
+  border-bottom: 0;
+  font-family: var(--fonte-titulo);
+  font-size: .75rem;
+}
+.campos-endereco {
+  margin-top: 1rem;
+}
+.campos-endereco legend {
+  margin-bottom: 1rem;
+  font-family: var(--fonte-titulo);
+  font-size: .75rem;
+  color: var(--creme);
+}
+
+/* Botão pequeno (usado dentro das tabelas). */
+.btn-sm,
+.btn-sm:hover,
+.btn-sm:focus,
+.btn-sm:active,
+.btn-sm:active:focus {
+  padding: .55rem .7rem;
+  font-size: .6rem;
+}
+
+/* Caixa de seleção: seta amarela pixelada no lugar da seta escura do Bootstrap. */
+.form-select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 4' shape-rendering='crispEdges'%3E%3Cpath fill='%23ffcf33' d='M0 0h7v1h-7zM1 1h5v1h-5zM2 2h3v1h-3zM3 3h1v1h-1z'/%3E%3C/svg%3E");
+  background-size: 14px 8px;
+}
+.form-select option {
+  background: var(--preto);
+  color: var(--creme);
+}
+/* Botão "Escolher arquivos" do campo de upload. */
+.form-control::file-selector-button {
+  background-color: var(--roxo);
+  color: var(--creme);
+}
+.form-control:hover:not(:disabled):not([readonly])::file-selector-button {
+  background-color: var(--roxo-sombra);
+}
+.form-text {
+  font-size: 1.15rem;
+}
+
+/* Os cartões "Selecione a fase" da página inicial agora são links. */
+a.fase,
+a.fase:hover {
+  display: block;
+  color: var(--creme);
+  text-decoration: none;
+}
+
+
+/* ---------- 15. Painel admin ---------- */
+/* Menu do painel (abas). A classe .ativo marca a página atual. */
+.admin-menu,
+.filtro-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .5rem 1rem;
+  font-family: var(--fonte-titulo);
+  font-size: .62rem;
+}
+.admin-menu {
+  margin-bottom: 1.75rem;
+  padding: .8rem 1rem;
+  background: var(--preto);
+  border: var(--px) solid var(--roxo);
+}
+.filtro-status {
+  margin-bottom: 1.5rem;
+}
+.admin-menu-titulo {
+  margin-right: .5rem;
+  text-transform: uppercase;
+  color: var(--ciano);
+}
+.admin-menu a,
+.filtro-status a {
+  padding: .4rem .55rem;
+  color: var(--creme);
+  text-decoration: none;
+}
+.admin-menu a:hover,
+.filtro-status a:hover {
+  color: var(--amarelo);
+}
+.admin-menu a.ativo,
+.filtro-status a.ativo {
+  background: var(--amarelo);
+  color: var(--preto);
+}
+
+/* Cartões com os números do resumo. */
+.painel-numeros {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  gap: 1.5rem;
+  margin: 1.5rem var(--px);
+}
+.painel-numero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: .5rem;
+  padding: 1.25rem 1rem;
+  background: var(--painel-claro);
+  border: var(--px) solid var(--creme);
+  box-shadow: 0 0 0 var(--px) var(--preto);
+  color: var(--creme);
+  text-align: center;
+  text-decoration: none;
+}
+.painel-numero:hover {
+  border-color: var(--amarelo);
+  color: var(--creme);
+}
+.painel-numero strong {
+  font-family: var(--fonte-titulo);
+  font-size: 1.5rem;
+  font-weight: normal;
+  color: var(--amarelo);
+}
+.painel-numero .sprite {
+  --u: 5px;
+}
+
+/* Fotos já salvas, no formulário de edição do produto. */
+.fotos-admin {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+  gap: 1.5rem;
+}
+.foto-admin .produto-foto {
+  margin-bottom: 1rem;
+  border: var(--px) solid var(--creme);
+}
+.foto-admin .acoes-linha {
+  flex-wrap: wrap;
+  padding: var(--px);
+}
+
+
+/* ---------- 16. Acessibilidade ----------
+   Quem configurou o sistema para "reduzir movimento" não vê as animações. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

@@ -1,0 +1,10 @@
+@page
+@* Tela mostrada quando alguém logado tenta abrir uma página sem ter permissão
+   (ex.: um cliente tentando entrar em /Admin). Substitui a versão em inglês do Identity. *@
+@{
+    ViewData["Title"] = "Acesso negado";
+}
+
+<h1>Acesso negado</h1>
+<p>Você não tem permissão para abrir esta página.</p>
+<a asp-area="" asp-controller="Home" asp-action="Index" class="btn btn-primary">Voltar ao início</a>

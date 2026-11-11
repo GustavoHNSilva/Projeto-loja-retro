@@ -1,0 +1,59 @@
+@page
+@model RegisterModel
+@* Substitui a tela de cadastro pronta (em inglês) do pacote Identity.UI,
+   pelo mesmo motivo explicado no Login.cshtml: mesmo caminho = prioridade. *@
+@{
+    ViewData["Title"] = "Cadastrar";
+}
+
+<h1>@ViewData["Title"]</h1>
+
+<div class="row">
+    <div class="col-md-7 col-lg-5">
+        <form id="registerForm" method="post" asp-route-returnUrl="@Model.ReturnUrl">
+            <h2>Crie a sua conta de jogador.</h2>
+            <hr />
+
+            @* Erros que vêm do Identity (ex.: e-mail já cadastrado, senha fraca) aparecem aqui. *@
+            <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
+
+            <div class="form-floating mb-3">
+                <input asp-for="Input.NomeCompleto" class="form-control" autocomplete="name" aria-required="true" placeholder="Nome completo" />
+                <label asp-for="Input.NomeCompleto" class="form-label"></label>
+                <span asp-validation-for="Input.NomeCompleto" class="text-danger"></span>
+            </div>
+
+            <div class="form-floating mb-3">
+                <input asp-for="Input.Email" class="form-control" autocomplete="username" aria-required="true" placeholder="nome@exemplo.com" />
+                <label asp-for="Input.Email" class="form-label"></label>
+                <span asp-validation-for="Input.Email" class="text-danger"></span>
+            </div>
+
+            <div class="form-floating mb-3">
+                <input asp-for="Input.Senha" class="form-control" autocomplete="new-password" aria-required="true" placeholder="senha" aria-describedby="dica-senha" />
+                <label asp-for="Input.Senha" class="form-label"></label>
+                <span asp-validation-for="Input.Senha" class="text-danger"></span>
+                <div id="dica-senha" class="form-text text-muted">
+                    Mínimo de 6 caracteres, com letra maiúscula, minúscula, número e símbolo.
+                </div>
+            </div>
+
+            <div class="form-floating mb-4">
+                <input asp-for="Input.ConfirmarSenha" class="form-control" autocomplete="new-password" aria-required="true" placeholder="senha" />
+                <label asp-for="Input.ConfirmarSenha" class="form-label"></label>
+                <span asp-validation-for="Input.ConfirmarSenha" class="text-danger"></span>
+            </div>
+
+            <button id="registerSubmit" type="submit" class="w-100 btn btn-lg btn-primary">Cadastrar</button>
+
+            <p class="mt-4 mb-0">
+                Já tem conta?
+                <a asp-page="./Login" asp-route-returnUrl="@Model.ReturnUrl">Entrar</a>
+            </p>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
