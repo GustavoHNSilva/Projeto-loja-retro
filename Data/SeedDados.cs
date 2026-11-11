@@ -89,6 +89,47 @@ namespace LojaRetro.Data
 
             // Até aqui os Add() ficaram só na memória; SaveChangesAsync grava tudo no banco de uma vez.
             await context.SaveChangesAsync();
+
+            // ----- 5. Produtos de demonstração -----
+            // Só entram quando a tabela de produtos está vazia (banco recém-criado), para quem
+            // baixar o projeto já ver a vitrine cheia. Atenção: se o admin apagar TODOS os
+            // produtos, estes voltam no próximo início do site.
+            if (!await context.Produtos.AnyAsync())
+            {
+                // Busca os Ids pelo nome (os números podem variar de um banco para outro).
+                var plat = await context.Plataformas.ToDictionaryAsync(p => p.Nome, p => p.Id);
+                var cat = await context.Categorias.ToDictionaryAsync(c => c.Nome, c => c.Id);
+
+                // (nome, descrição, preço, estoque, condição, plataforma, categoria)
+                var demo = new (string Nome, string Descricao, decimal Preco, int Estoque, string Condicao, string Plataforma, string Categoria)[]
+                {
+                    ("Sonic The Hedgehog 2", "Clássico de plataforma da Sega, com Tails e as fases de bônus. Cartucho testado.", 129.90m, 4, "Usado", "Mega Drive", "Jogo"),
+                    ("Streets of Rage 2", "O melhor beat 'em up da geração. Cartucho original com caixa.", 189.90m, 2, "Usado", "Mega Drive", "Jogo"),
+                    ("Super Mario World", "Mario e Yoshi na aventura que acompanhou o lançamento do console.", 249.90m, 3, "Usado", "Super Nintendo", "Jogo"),
+                    ("Donkey Kong Country", "Gráficos pré-renderizados que impressionaram em 1994.", 199.90m, 1, "Lacrado", "Super Nintendo", "Jogo"),
+                    ("Console Mega Drive III", "Console compacto com fonte e cabo AV. Revisado e funcionando.", 599.90m, 2, "Usado", "Mega Drive", "Console"),
+                    ("Console Super Nintendo", "Versão americana com 1 controle. Limpo e testado.", 799.00m, 1, "Usado", "Super Nintendo", "Console"),
+                    ("Controle Super Nintendo", "Controle de 6 botões, original, em ótimo estado.", 149.90m, 5, "Usado", "Super Nintendo", "Acessório"),
+                    ("Memory Card PlayStation", "Cartão de memória de 15 blocos para o PlayStation 1.", 59.90m, 8, "Novo", "PlayStation", "Acessório"),
+                    ("Revista Ação Games nº 1", "Edição de colecionador, com pôster. Pequenos sinais de uso.", 89.90m, 1, "Usado", "Master System", "Colecionável"),
+                    ("Boneco Sonic 15 cm", "Figura de vinil do Sonic, na caixa original.", 79.90m, 0, "Lacrado", "Mega Drive", "Colecionável"),
+                };
+
+                foreach (var d in demo)
+                {
+                    context.Produtos.Add(new Produto
+                    {
+                        Nome = d.Nome,
+                        Descricao = d.Descricao,
+                        Preco = d.Preco,
+                        Estoque = d.Estoque,
+                        Condicao = d.Condicao,
+                        PlataformaId = plat[d.Plataforma],
+                        CategoriaId = cat[d.Categoria]
+                    });
+                }
+                await context.SaveChangesAsync();
+            }
         }
     }
 }
