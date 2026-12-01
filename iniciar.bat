@@ -4,6 +4,20 @@ rem Ele confere se o .NET 8 esta instalado, inicia o site e abre o navegador.
 chcp 65001 >nul
 cd /d "%~dp0"
 
+rem Se o .bat foi aberto de DENTRO do .zip, o Windows copia so este arquivo para uma
+rem pasta temporaria e o projeto nao existe ali. Avisamos o que fazer.
+if not exist "LojaRetro.csproj" (
+    echo.
+    echo Os arquivos do projeto nao estao ao lado deste iniciar.bat.
+    echo Voce provavelmente abriu o arquivo de dentro do .zip.
+    echo.
+    echo Faca assim: clique com o botao direito no .zip ^> "Extrair tudo..."
+    echo e, na pasta extraida, de dois cliques em iniciar.bat.
+    echo.
+    pause
+    exit /b 1
+)
+
 where dotnet >nul 2>nul
 if errorlevel 1 (
     echo.

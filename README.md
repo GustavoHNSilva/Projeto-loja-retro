@@ -30,6 +30,8 @@ cd Projeto-loja-retro
 
 **Windows:** dê dois cliques em `iniciar.bat`.
 
+> Se baixou o `.zip`, **extraia tudo antes** (botão direito no zip → *Extrair tudo...*). Abrir o `iniciar.bat` de dentro do zip não funciona: o Windows copia só esse arquivo para uma pasta temporária.
+
 **Qualquer sistema:**
 
 ```
