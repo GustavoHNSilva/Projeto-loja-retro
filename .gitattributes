@@ -1,2 +1,3 @@
-# Arquivos .bat precisam de quebra de linha do Windows (CRLF), senao o cmd se perde em rotulos/goto.
-*.bat text eol=crlf
+# Os .bat sao guardados no git JA com quebra de linha do Windows (CRLF) e nao sofrem conversao (-text).
+# Motivo: o "Download ZIP" do GitHub e o git archive nao convertem, e o cmd se perde em goto/rotulos com LF.
+*.bat -text
