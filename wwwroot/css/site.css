@@ -1125,7 +1125,290 @@ a.fase:hover {
 }
 
 
-/* ---------- 16. Acessibilidade ----------
+/* ---------- 16. Página inicial: seções novas ----------
+   Prateleira do herói, placar, galeria de consoles, destaques, power-ups,
+   "como jogar" e chamada final. */
+
+/* Fileira de aparelhos apoiada numa "prateleira" (linha) no fim do herói. */
+.hero-prateleira {
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  gap: clamp(1rem, 4vw, 3rem);
+  max-width: 44rem;
+  margin: 3rem auto 0;
+  padding: 0 1rem .6rem;
+  border-bottom: var(--px) solid var(--creme);
+  box-shadow: 0 var(--px) 0 0 var(--preto);
+}
+.hero-prateleira .sprite {
+  --u: 5px;
+}
+/* Em telas estreitas a prateleira ficaria apertada: mostramos menos peças e menores. */
+@media (max-width: 575px) {
+  .hero-prateleira .sprite { --u: 3px; }
+  .hero-prateleira .sprite:nth-child(n+4) { display: none; }
+}
+
+/* Placar com números reais (produtos, plataformas, estoque). */
+.placar {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  margin: 0 var(--px) 2rem;
+  background: var(--preto);
+  border: var(--px) solid var(--roxo);
+  font-family: var(--fonte-titulo);
+  text-align: center;
+}
+.placar div {
+  display: flex;
+  flex-direction: column;
+  gap: .6rem;
+  padding: 1rem .5rem;
+}
+.placar div + div {
+  border-left: 2px dashed var(--painel-claro);
+}
+.placar span {
+  font-size: .55rem;
+  color: var(--fraco);
+}
+.placar b {
+  font-weight: normal;
+  font-size: 1.15rem;
+  color: var(--amarelo);
+  text-shadow: 3px 3px 0 var(--vermelho-sombra);
+}
+@media (max-width: 575px) {
+  .placar { grid-template-columns: repeat(2, 1fr); }
+  .placar div:nth-child(3) { border-left: 0; }
+  .placar div:nth-child(n+3) { border-top: 2px dashed var(--painel-claro); }
+}
+
+/* Galeria "Escolha o seu console". */
+.galeria-consoles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9.25rem, 1fr));
+  gap: 1.5rem;
+  margin: 0 var(--px) 4rem;
+}
+.console-cartao,
+.console-cartao:hover {
+  position: relative;
+  display: block;
+  padding: 2.25rem .6rem 1.25rem;
+  text-align: center;
+  background: var(--painel);
+  border: var(--px) solid var(--creme);
+  box-shadow: 0 0 0 var(--px) var(--preto), 8px 8px 0 var(--px) rgba(0, 0, 0, .45);
+  color: var(--creme);
+  text-decoration: none;
+}
+.console-cartao:hover {
+  border-color: var(--amarelo);
+  background: var(--painel-claro);
+  transform: translate(-4px, -4px);
+  box-shadow: 0 0 0 var(--px) var(--preto), 12px 12px 0 var(--px) rgba(0, 0, 0, .45);
+}
+.console-era {
+  position: absolute;
+  top: .6rem;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  font-family: var(--fonte-titulo);
+  font-size: .5rem;
+  color: var(--ciano);
+}
+/* "Palco" de altura fixa: aparelhos de tamanhos diferentes ficam alinhados pela base. */
+.console-palco {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  height: 105px;
+  margin-bottom: 1rem;
+  border-bottom: 3px solid var(--fraco);
+}
+.console-palco .sprite {
+  --u: 5px;
+  margin-bottom: 4px;
+}
+.console-cartao h3 {
+  margin: 0 0 .5rem;
+  font-size: .72rem;
+  color: var(--amarelo);
+}
+.console-qtd {
+  font-size: 1.15rem;
+  color: var(--fraco);
+}
+.console-cartao:hover .console-palco .sprite {
+  animation: flutuar .5s steps(2) infinite alternate;
+}
+
+/* Títulos das vitrines de destaque, com "ver todos" à direita. */
+.destaque-titulo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: .75rem 1rem;
+  margin: 0 var(--px) 1.5rem;
+}
+.destaque-titulo h2 {
+  margin: 0;
+  font-size: .95rem;
+  color: var(--creme);
+}
+.destaque-titulo a {
+  font-family: var(--fonte-titulo);
+  font-size: .6rem;
+  text-decoration: none;
+}
+.vitrine-home {
+  margin-bottom: 3.5rem;
+}
+
+/* Power-ups (benefícios da loja). */
+.powerups {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  gap: 1.5rem;
+  margin: 0 var(--px) 4rem;
+}
+.powerup {
+  padding: 1.5rem 1.25rem;
+  text-align: center;
+  background: var(--painel);
+  border: var(--px) dashed var(--fraco);
+}
+.powerup .sprite {
+  --u: 5px;
+  display: block;
+  margin: 0 auto 1rem;
+}
+.powerup h3 {
+  margin: 0 0 .5rem;
+  font-size: .72rem;
+  color: var(--verde);
+}
+.powerup p {
+  margin: 0;
+  color: var(--fraco);
+  line-height: 1.15;
+}
+
+/* "Como jogar": três etapas ligadas por setas. */
+.etapas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  justify-content: center;
+  gap: 1rem;
+  margin: 0 var(--px) 4rem;
+  padding: 0;
+  list-style: none;
+}
+.etapas > li:not(.etapa-seta) {
+  position: relative;
+  flex: 1 1 13rem;
+  max-width: 16rem;
+  padding: 2rem 1.25rem 1.25rem;
+  text-align: center;
+  background: var(--painel);
+  border: var(--px) solid var(--creme);
+  box-shadow: 0 0 0 var(--px) var(--preto);
+}
+.etapa-num {
+  position: absolute;
+  top: -14px;
+  left: -14px;
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--amarelo);
+  color: var(--preto);
+  font-family: var(--fonte-titulo);
+  font-size: .8rem;
+  box-shadow: 3px 3px 0 0 var(--preto);
+}
+.etapas .sprite {
+  --u: 5px;
+  display: block;
+  margin: 0 auto 1rem;
+}
+.etapas h3 {
+  margin: 0 0 .5rem;
+  font-size: .72rem;
+  color: var(--ciano);
+}
+.etapas p {
+  margin: 0;
+  color: var(--fraco);
+  line-height: 1.15;
+}
+.etapa-seta {
+  display: flex;
+  align-items: center;
+}
+.etapa-seta .sprite {
+  --u: 4px;
+  margin: 0;
+  animation: piscar 1s steps(1) infinite;
+}
+/* Em coluna (celular/tablet) as setas ficariam soltas e sem sentido. */
+@media (max-width: 991px) {
+  .etapa-seta { display: none; }
+}
+
+/* Chamada final: "PRESS START". */
+.chamada {
+  position: relative;
+  margin: 0 var(--px) 3rem;
+  padding: 2.5rem 1.5rem;
+  text-align: center;
+  overflow: hidden;
+  background: linear-gradient(180deg, var(--painel-claro), var(--painel));
+  border: var(--px) solid var(--amarelo);
+  box-shadow: 0 0 0 var(--px) var(--preto), 10px 10px 0 var(--px) rgba(0, 0, 0, .45);
+}
+.chamada h2 {
+  margin: 0 0 1rem;
+  font-size: clamp(1.1rem, 4vw, 1.9rem);
+  color: var(--amarelo);
+  text-shadow: 3px 3px 0 var(--vermelho-sombra), 6px 6px 0 var(--preto);
+}
+.chamada p {
+  margin: 0 0 1.75rem;
+  color: var(--fraco);
+}
+.chamada-botoes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1.5rem;
+  padding: var(--px);
+}
+.chamada-enfeites .sprite {
+  --u: 5px;
+  position: absolute;
+  bottom: 1.25rem;
+}
+.chamada-enfeites .sprite:first-child { left: 6%; }
+.chamada-enfeites .sprite:last-child { right: 6%; }
+@media (max-width: 767px) {
+  .chamada-enfeites { display: none; }
+}
+@keyframes piscar-lento {
+  0%, 59% { opacity: 1; }
+  60%, 100% { opacity: .25; }
+}
+.piscando-lento { animation: piscar-lento 1.6s steps(1) infinite; }
+
+
+/* ---------- 17. Acessibilidade ----------
    Quem configurou o sistema para "reduzir movimento" não vê as animações. */
 @media (prefers-reduced-motion: reduce) {
   *,

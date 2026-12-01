@@ -1,4 +1,4 @@
-﻿@model List<Categoria>
+﻿@model HomeViewModel
 @{
     ViewData["Title"] = "Início";
     // Tira a "janela de diálogo" padrão do layout: a Home ocupa a página livremente.
@@ -17,18 +17,26 @@
         ["Acessório"] = "Controles, cabos, fontes e memory cards.",
         ["Colecionável"] = "Revistas, bonecos e itens raros."
     };
+
+    // Para os botões "ver todos" das vitrines de destaque.
+    int? idCategoria(string nome) => Model.Categorias.FirstOrDefault(c => c.Nome == nome)?.Id;
 }
 
-@* ----- Tela de título, como a de um jogo ----- *@
+@* ================= Tela de título, como a de um jogo ================= *@
 <section class="hero">
     @* Enfeites: só decoração, por isso aria-hidden. --x e --y dizem onde cada um fica. *@
     <div aria-hidden="true">
-        <i class="sprite sprite-estrela hero-enfeite piscando" style="--x: 6%; --y: 14%"></i>
-        <i class="sprite sprite-moeda hero-enfeite girando" style="--x: 14%; --y: 52%"></i>
-        <i class="sprite sprite-pocao hero-enfeite flutuando" style="--x: 4%; --y: 74%"></i>
-        <i class="sprite sprite-coracao hero-enfeite flutuando" style="--x: 88%; --y: 16%"></i>
-        <i class="sprite sprite-moeda hero-enfeite girando" style="--x: 82%; --y: 50%"></i>
-        <i class="sprite sprite-estrela hero-enfeite piscando" style="--x: 91%; --y: 76%"></i>
+        <i class="sprite sprite-estrela hero-enfeite piscando" style="--x: 6%; --y: 10%"></i>
+        <i class="sprite sprite-nave hero-enfeite flutuando" style="--x: 17%; --y: 24%"></i>
+        <i class="sprite sprite-moeda hero-enfeite girando" style="--x: 12%; --y: 56%"></i>
+        <i class="sprite sprite-pocao hero-enfeite flutuando" style="--x: 3%; --y: 76%"></i>
+        <i class="sprite sprite-espada hero-enfeite flutuando" style="--x: 21%; --y: 70%"></i>
+
+        <i class="sprite sprite-coracao hero-enfeite flutuando" style="--x: 88%; --y: 12%"></i>
+        <i class="sprite sprite-monstro hero-enfeite flutuando" style="--x: 77%; --y: 24%"></i>
+        <i class="sprite sprite-moeda hero-enfeite girando" style="--x: 84%; --y: 54%"></i>
+        <i class="sprite sprite-bau hero-enfeite flutuando" style="--x: 75%; --y: 72%"></i>
+        <i class="sprite sprite-estrela hero-enfeite piscando" style="--x: 92%; --y: 78%"></i>
     </div>
 
     <p class="hero-moeda piscando">INSERT COIN</p>
@@ -59,9 +67,26 @@
             </li>
         </ul>
     }
+
+    @* Fileira de aparelhos no "chão" do herói: puro enfeite. *@
+    <div class="hero-prateleira" aria-hidden="true">
+        <i class="sprite sprite-gameboy"></i>
+        <i class="sprite sprite-megadrive"></i>
+        <i class="sprite sprite-joystick"></i>
+        <i class="sprite sprite-snes"></i>
+        <i class="sprite sprite-cartucho"></i>
+    </div>
 </section>
 
-@* ----- Letreiro: o texto aparece duas vezes para a animação emendar sem "salto" ----- *@
+@* ================= Placar da loja (números reais do banco) ================= *@
+<section class="placar" aria-label="Números da loja">
+    <div><span>PRODUTOS</span><b>@Model.TotalProdutos.ToString("000")</b></div>
+    <div><span>PLATAFORMAS</span><b>@Model.Plataformas.Count.ToString("00")</b></div>
+    <div><span>EM ESTOQUE</span><b>@Model.TotalUnidades.ToString("000")</b></div>
+    <div><span>NIVEL</span><b>MAX</b></div>
+</section>
+
+@* ================= Letreiro: o texto aparece duas vezes para a animação emendar sem "salto" ================= *@
 <div class="letreiro" aria-hidden="true">
     <div class="letreiro-faixa">
         <span>★ 8 BITS ★ 16 BITS ★ 32 BITS ★ CARTUCHOS ★ CONSOLES ★ CONTROLES ★ COLECIONÁVEIS&nbsp;</span>
@@ -69,12 +94,72 @@
     </div>
 </div>
 
-@* ----- Uma "fase" para cada categoria do banco; o link abre a loja já filtrada ----- *@
+@* ================= Galeria de consoles: uma plataforma por cartão ================= *@
+@if (Model.Plataformas.Count > 0)
+{
+    <h2 class="fases-titulo">ESCOLHA SEU CONSOLE</h2>
+    <section class="galeria-consoles">
+        @foreach (var plataforma in Model.Plataformas)
+        {
+            @* Desenho e época da plataforma (Helpers/SpritesLoja.cs). *@
+            var info = SpritesLoja.Console(plataforma.Nome);
+            <a class="console-cartao" asp-controller="Loja" asp-action="Index" asp-route-plataformaId="@plataforma.Id">
+                <span class="console-era">@info.Item2</span>
+                <span class="console-palco">
+                    <i class="sprite sprite-@info.Item1" aria-hidden="true"></i>
+                </span>
+                <h3>@plataforma.Nome</h3>
+                <span class="console-qtd">
+                    @if (plataforma.Produtos == 0)
+                    {
+                        <text>em breve</text>
+                    }
+                    else
+                    {
+                        <text>@plataforma.Produtos produto(s)</text>
+                    }
+                </span>
+            </a>
+        }
+    </section>
+}
+
+@* ================= Destaques de consoles ================= *@
+@if (Model.Consoles.Count > 0)
+{
+    <div class="destaque-titulo">
+        <h2>CONSOLES EM DESTAQUE</h2>
+        <a asp-controller="Loja" asp-action="Index" asp-route-categoriaId="@idCategoria("Console")">VER TODOS &raquo;</a>
+    </div>
+    <section class="vitrine vitrine-home">
+        @foreach (var produto in Model.Consoles)
+        {
+            <partial name="_CartaoProduto" model="produto" />
+        }
+    </section>
+}
+
+@* ================= Destaques de jogos ================= *@
+@if (Model.Jogos.Count > 0)
+{
+    <div class="destaque-titulo">
+        <h2>JOGOS EM DESTAQUE</h2>
+        <a asp-controller="Loja" asp-action="Index" asp-route-categoriaId="@idCategoria("Jogo")">VER TODOS &raquo;</a>
+    </div>
+    <section class="vitrine vitrine-home">
+        @foreach (var produto in Model.Jogos)
+        {
+            <partial name="_CartaoProduto" model="produto" />
+        }
+    </section>
+}
+
+@* ================= Uma "fase" para cada categoria do banco; o link abre a loja já filtrada ================= *@
 <h2 class="fases-titulo">SELECIONE A FASE</h2>
 <section class="fases">
-    @for (var i = 0; i < Model.Count; i++)
+    @for (var i = 0; i < Model.Categorias.Count; i++)
     {
-        var categoria = Model[i];
+        var categoria = Model.Categorias[i];
         <a class="fase" asp-controller="Loja" asp-action="Index" asp-route-categoriaId="@categoria.Id">
             <span class="fase-numero">FASE @(i + 1)</span>
             <i class="sprite sprite-@(desenhos.GetValueOrDefault(categoria.Nome, "estrela"))" aria-hidden="true"></i>
@@ -82,4 +167,71 @@
             <p>@frases.GetValueOrDefault(categoria.Nome)</p>
         </a>
     }
+</section>
+
+@* ================= Power-ups: por que comprar aqui ================= *@
+<h2 class="fases-titulo">POWER-UPS DA LOJA</h2>
+<section class="powerups">
+    <div class="powerup">
+        <i class="sprite sprite-coracao" aria-hidden="true"></i>
+        <h3>Testado e revisado</h3>
+        <p>Cada aparelho passa por uma checagem antes de ir para a prateleira.</p>
+    </div>
+    <div class="powerup">
+        <i class="sprite sprite-nave" aria-hidden="true"></i>
+        <h3>Envio rápido</h3>
+        <p>Embalagem reforçada para o seu cartucho chegar inteiro.</p>
+    </div>
+    <div class="powerup">
+        <i class="sprite sprite-moeda" aria-hidden="true"></i>
+        <h3>Preço justo</h3>
+        <p>Valores claros, sem taxa escondida no final da fase.</p>
+    </div>
+    <div class="powerup">
+        <i class="sprite sprite-chave" aria-hidden="true"></i>
+        <h3>Raridades</h3>
+        <p>Edições difíceis de achar para completar a sua coleção.</p>
+    </div>
+</section>
+
+@* ================= Como funciona: 3 etapas ================= *@
+<h2 class="fases-titulo">COMO JOGAR</h2>
+<ol class="etapas">
+    <li>
+        <span class="etapa-num">1</span>
+        <i class="sprite sprite-joystick" aria-hidden="true"></i>
+        <h3>Escolha</h3>
+        <p>Navegue pelas fases, filtre por console e ache o seu jogo.</p>
+    </li>
+    <li class="etapa-seta" aria-hidden="true"><i class="sprite sprite-seta"></i></li>
+    <li>
+        <span class="etapa-num">2</span>
+        <i class="sprite sprite-bau" aria-hidden="true"></i>
+        <h3>Guarde no baú</h3>
+        <p>Coloque no carrinho e confira tudo antes de fechar.</p>
+    </li>
+    <li class="etapa-seta" aria-hidden="true"><i class="sprite sprite-seta"></i></li>
+    <li>
+        <span class="etapa-num">3</span>
+        <i class="sprite sprite-nave" aria-hidden="true"></i>
+        <h3>Receba</h3>
+        <p>Informe o endereço, confirme o pedido e acompanhe o status.</p>
+    </li>
+</ol>
+
+@* ================= Chamada final ================= *@
+<section class="chamada">
+    <div class="chamada-enfeites" aria-hidden="true">
+        <i class="sprite sprite-monstro flutuando"></i>
+        <i class="sprite sprite-bomba flutuando"></i>
+    </div>
+    <h2 class="piscando-lento">PRESS START</h2>
+    <p>A próxima fase da sua coleção começa aqui.</p>
+    <div class="chamada-botoes">
+        <a asp-controller="Loja" asp-action="Index" class="btn btn-lg btn-primary">Ir para a loja</a>
+        @if (User.Identity?.IsAuthenticated != true)
+        {
+            <a asp-area="Identity" asp-page="/Account/Register" class="btn btn-lg btn-secondary">Criar conta</a>
+        }
+    </div>
 </section>

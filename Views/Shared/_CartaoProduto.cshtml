@@ -9,8 +9,9 @@
         }
         else
         {
-            @* Sem foto cadastrada: mostra o cartucho pixelado no lugar. *@
-            <i class="sprite sprite-cartucho" aria-hidden="true"></i>
+            @* Sem foto cadastrada: mostra um desenho pixelado do tipo do produto
+               (console da plataforma, cartucho, controle...). Veja Helpers/SpritesLoja.cs. *@
+            <i class="sprite sprite-@(SpritesLoja.Produto(Model))" aria-hidden="true"></i>
         }
         <span class="etiqueta etiqueta-@(Model.Condicao.ToLowerInvariant())">@Model.Condicao</span>
     </div>
