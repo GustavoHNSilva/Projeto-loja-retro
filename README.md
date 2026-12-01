@@ -6,16 +6,14 @@ colecionáveis. Projeto acadêmico em **ASP.NET Core MVC** com **Entity Framewor
 
 ## Como rodar (baixou, rodou)
 
-### 1. Pré-requisito: .NET 8 SDK
-Confira se já está instalado:
+### 1. Pré-requisito: internet (e só)
 
-```
-dotnet --version
-```
+O `iniciar.bat` confere se o **.NET 8 SDK** está instalado e, se faltar, **oferece instalar sozinho**
+(pelo `winget`, que já vem no Windows 10/11). Na primeira execução ele também **baixa os pacotes do
+projeto** (NuGet), por isso precisa de internet nessa primeira vez; depois funciona offline.
 
-Se der erro ou mostrar uma versão menor que 8, instale o **.NET 8 SDK**:
-https://dotnet.microsoft.com/download/dotnet/8.0 (ou, no Windows: `winget install Microsoft.DotNet.SDK.8`).
-Se estiver aberto algum terminal, feche e abra de novo depois de instalar.
+Para instalar o .NET por conta própria: https://dotnet.microsoft.com/download/dotnet/8.0
+(ou `winget install Microsoft.DotNet.SDK.8`). Versões mais novas (9, 10) também servem.
 
 ### 2. Baixar o projeto
 
@@ -24,13 +22,15 @@ git clone https://github.com/GustavoHNSilva/Projeto-loja-retro.git
 cd Projeto-loja-retro
 ```
 
-(Ou use o botão verde **Code → Download ZIP** no GitHub e extraia a pasta.)
+(Ou use o botão verde **Code → Download ZIP** no GitHub. **Extraia tudo antes de usar**: botão direito
+no zip → *Extrair tudo...*. Abrir os `.bat` de dentro do zip não funciona.)
+
+Não clone o projeto *dentro* de outra cópia dele.
 
 ### 3. Rodar
 
-**Windows:** dê dois cliques em `iniciar.bat`.
-
-> Se baixou o `.zip`, **extraia tudo antes** (botão direito no zip → *Extrair tudo...*). Abrir o `iniciar.bat` de dentro do zip não funciona: o Windows copia só esse arquivo para uma pasta temporária.
+**Windows:** dê dois cliques em **`iniciar.bat`**. Ele confere/instala o .NET, baixa os pacotes,
+cria o banco e abre o navegador em http://localhost:5077.
 
 **Qualquer sistema:**
 
@@ -39,8 +39,16 @@ dotnet run
 ```
 
 Na primeira vez ele baixa os pacotes, cria o banco `lojaretro.db` sozinho e cadastra os dados iniciais.
-Quando aparecer `Now listening on: http://localhost:5077`, abra **http://localhost:5077** no navegador
-(no Windows ele abre sozinho). Para encerrar, feche a janela ou aperte `Ctrl+C`.
+Quando aparecer `Now listening on: http://localhost:5077`, abra **http://localhost:5077** no navegador.
+Para encerrar, feche a janela ou aperte `Ctrl+C`.
+
+### 4. (Opcional) Colocar na internet por um link temporário e grátis
+
+Dê dois cliques em **`publicar.bat`**. Ele inicia o site, abre um túnel da Cloudflare (oferecendo
+instalar o `cloudflared`, se faltar), mostra o **link público**, copia para a área de transferência e abre
+no navegador. Para encerrar, feche as duas janelas que ele abre (SITE e TUNEL).
+Na primeira vez ele pergunta a senha do administrador: **escolha uma senha forte**, pois o link é público.
+O link só funciona enquanto o computador e as duas janelas estiverem ligados.
 
 ## Contas de teste
 

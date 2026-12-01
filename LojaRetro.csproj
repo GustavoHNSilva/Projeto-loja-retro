@@ -5,6 +5,10 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
 
+    <!-- Se o computador so tiver o .NET 9 ou 10 (e nao o 8), o app roda no mais novo em vez de
+         falhar com "You must install .NET 8". Assim funciona em qualquer PC atual. -->
+    <RollForward>Major</RollForward>
+
     <!-- O .NET compila TODOS os .cs que estiverem dentro desta pasta, inclusive os de
          subpastas. Se alguem clonar o projeto dentro dele mesmo (git clone ... dentro de
          LojaRetro), a copia duplicaria tudo e daria centenas de erros "ja contem uma

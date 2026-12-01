@@ -1,0 +1,2 @@
+# Arquivos .bat precisam de quebra de linha do Windows (CRLF), senao o cmd se perde em rotulos/goto.
+*.bat text eol=crlf

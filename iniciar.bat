@@ -1,6 +1,9 @@
 @echo off
-rem Atalho para rodar o LojaRetro no Windows: de dois cliques neste arquivo.
-rem Ele confere se o .NET 8 esta instalado, inicia o site e abre o navegador.
+rem ============================================================================
+rem  iniciar.bat - roda o LojaRetro neste computador (de dois cliques).
+rem  O que faz: confere o .NET (e oferece instalar), baixa os pacotes do projeto,
+rem  cria o banco na primeira vez e abre o navegador em http://localhost:5077
+rem ============================================================================
 chcp 65001 >nul
 cd /d "%~dp0"
 
@@ -18,21 +21,22 @@ if not exist "LojaRetro.csproj" (
     exit /b 1
 )
 
-where dotnet >nul 2>nul
-if errorlevel 1 (
-    echo.
-    echo O .NET SDK nao foi encontrado neste computador.
-    echo Instale o .NET 8 SDK em: https://dotnet.microsoft.com/download/dotnet/8.0
-    echo Depois feche esta janela e de dois cliques em iniciar.bat de novo.
-    echo.
-    pause
-    exit /b 1
-)
+rem Confere o .NET; se faltar, oferece instalar. (arquivo requisitos.bat)
+call "%~dp0requisitos.bat" dotnet
+if errorlevel 1 exit /b 1
 
 echo.
-echo Iniciando o LojaRetro... (na primeira vez demora um pouco: ele baixa pacotes e cria o banco)
-echo Quando aparecer "Now listening on: http://localhost:5077", o navegador abre sozinho.
-echo Para ENCERRAR o site, feche esta janela ou aperte Ctrl+C.
+echo Iniciando o LojaRetro...
+echo  - Na primeira vez ele BAIXA os pacotes do projeto (precisa de internet) e cria o banco.
+echo  - Quando aparecer "Now listening on: http://localhost:5077", o navegador abre sozinho.
+echo  - Para ENCERRAR o site, feche esta janela ou aperte Ctrl+C.
 echo.
 dotnet run
+if errorlevel 1 (
+    echo.
+    echo O site nao conseguiu iniciar. Causas mais comuns:
+    echo  - Sem internet na primeira execucao ^(os pacotes nao puderam ser baixados^).
+    echo  - A porta 5077 ja esta em uso: feche outra copia do site que esteja aberta.
+    echo  - Leia a mensagem de erro acima; ela costuma dizer o motivo.
+)
 pause
