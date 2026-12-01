@@ -31,6 +31,13 @@ namespace LojaRetro.Controllers
                 .Include(c => c.ItensCarrinho)
                     .ThenInclude(i => i.Produto)
                         .ThenInclude(p => p!.Imagens)
+                // Plataforma e Categoria: a tela usa para escolher o desenho do item sem foto.
+                .Include(c => c.ItensCarrinho)
+                    .ThenInclude(i => i.Produto)
+                        .ThenInclude(p => p!.Plataforma)
+                .Include(c => c.ItensCarrinho)
+                    .ThenInclude(i => i.Produto)
+                        .ThenInclude(p => p!.Categoria)
                 .FirstOrDefaultAsync(c => c.UsuarioId == UsuarioId);
 
             if (carrinho == null)
@@ -45,6 +52,8 @@ namespace LojaRetro.Controllers
         // GET /Carrinho
         public async Task<IActionResult> Index()
         {
+            // Avisa na tela se o cupom "VIDA EXTRA" (10% na primeira compra) ainda está disponível.
+            ViewBag.VidaExtra = !await _context.Pedidos.AnyAsync(p => p.UsuarioId == UsuarioId);
             return View(await ObterCarrinhoAsync());
         }
 

@@ -1,6 +1,33 @@
 @model Pedido
 @{
     ViewData["Title"] = $"Pedido #{Model.Id}";
+    // TempData["FaseCompleta"] só existe na visita logo após fechar a compra (veja PedidosController).
+    var faseCompleta = TempData["FaseCompleta"] is true;
+}
+
+@if (faseCompleta)
+{
+    @* Tela de vitória: aparece só na primeira vez, logo depois de confirmar o pedido.
+       data-som="subir" faz o jogo.js tocar o som de "level up" (se o som estiver ligado). *@
+    <section class="fase-completa" data-som="subir">
+        <div class="fase-completa-estrelas" aria-hidden="true">
+            <i class="sprite sprite-estrela piscando"></i>
+            <i class="sprite sprite-estrela piscando"></i>
+            <i class="sprite sprite-estrela piscando"></i>
+        </div>
+        <h2>FASE COMPLETA!</h2>
+        <p>Pedido #@Model.Id realizado. Agora é só aguardar as instruções de pagamento.</p>
+        <p class="fase-completa-pontos">
+            PONTUAÇÃO <b>@Model.Total.ToString("C")</b>
+            @if (Model.Desconto > 0)
+            {
+                <span>· Cupom @Model.Cupom aplicado</span>
+            }
+        </p>
+        <div class="fase-completa-botoes">
+            <a asp-controller="Loja" asp-action="Index" class="btn btn-primary">Próxima fase (loja)</a>
+        </div>
+    </section>
 }
 
 <p><a asp-action="Index">&laquo; Meus pedidos</a></p>

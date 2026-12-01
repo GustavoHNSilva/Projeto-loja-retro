@@ -64,6 +64,10 @@ if (!app.Environment.IsDevelopment())
 app.UseHttpsRedirection();
 app.UseStaticFiles();      // serve arquivos de wwwroot (css, js, img/produtos...)
 
+// Páginas de erro bonitas: quando uma resposta sai com erro (404, por exemplo) e sem corpo,
+// o ASP.NET "reexecuta" a requisição em /erro/404, que mostra a tela de GAME OVER.
+app.UseStatusCodePagesWithReExecute("/erro/{0}");
+
 // Cultura fixa em português do Brasil: preços aparecem como "R$ 99,90" e o
 // servidor entende a vírgula decimal digitada nos formulários, em qualquer máquina.
 var culturaBrasil = new CultureInfo("pt-BR");

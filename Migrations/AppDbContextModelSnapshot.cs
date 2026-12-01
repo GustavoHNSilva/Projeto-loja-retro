@@ -184,6 +184,13 @@ namespace LojaRetro.Migrations
                     b.Property<DateTime>("CriadoEm")
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("Cupom")
+                        .HasMaxLength(40)
+                        .HasColumnType("TEXT");
+
+                    b.Property<double>("Desconto")
+                        .HasColumnType("REAL");
+
                     b.Property<string>("EnderecoEntrega")
                         .IsRequired()
                         .HasMaxLength(400)
@@ -264,6 +271,11 @@ namespace LojaRetro.Migrations
 
                     b.Property<double>("Preco")
                         .HasColumnType("REAL");
+
+                    b.Property<string>("Raridade")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("TEXT");
 
                     b.HasKey("Id");
 

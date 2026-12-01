@@ -1,28 +1,60 @@
 @model Produto
 @* Cartão de um produto na vitrine. É uma "partial": um pedaço de view reutilizável.
-   Uso: <partial name="_CartaoProduto" model="produto" /> *@
-<a class="produto-cartao" asp-controller="Loja" asp-action="Detalhes" asp-route-id="@Model.Id">
-    <div class="produto-foto">
-        @if (Model.FotoPrincipal != null)
-        {
-            <img src="@Model.FotoPrincipal" alt="" loading="lazy" />
-        }
-        else
-        {
-            @* Sem foto cadastrada: mostra um desenho pixelado do tipo do produto
-               (console da plataforma, cartucho, controle...). Veja Helpers/SpritesLoja.cs. *@
-            <i class="sprite sprite-@(SpritesLoja.Produto(Model))" aria-hidden="true"></i>
-        }
-        <span class="etiqueta etiqueta-@(Model.Condicao.ToLowerInvariant())">@Model.Condicao</span>
-    </div>
-    <div class="produto-info">
-        <span class="produto-plataforma">@Model.Plataforma?.Nome</span>
-        <h3>@Model.Nome</h3>
-        @* ToString("C") formata como moeda da cultura atual: R$ 99,90 *@
-        <span class="preco">@Model.Preco.ToString("C")</span>
-        @if (Model.Estoque < 1)
-        {
-            <span class="esgotado">ESGOTADO</span>
-        }
+   Uso: <partial name="_CartaoProduto" model="produto" />
+
+   Efeito "carta de jogo": ao passar o mouse (ou focar com o teclado) o cartão VIRA e
+   mostra a descrição no verso. A borda muda de cor conforme a raridade do produto. *@
+@{
+    var raridade = RaridadeProduto.Css(Model.Raridade);
+}
+<a class="produto-cartao raridade-@raridade" asp-controller="Loja" asp-action="Detalhes" asp-route-id="@Model.Id">
+    <div class="cartao-giro">
+        @* ----- Frente ----- *@
+        <div class="cartao-frente">
+            <div class="produto-foto">
+                @if (Model.FotoPrincipal != null)
+                {
+                    <img src="@Model.FotoPrincipal" alt="" loading="lazy" />
+                }
+                else
+                {
+                    @* Sem foto cadastrada: mostra um desenho pixelado do tipo do produto
+                       (console da plataforma, cartucho, controle...). Veja Helpers/SpritesLoja.cs. *@
+                    <i class="sprite sprite-@(SpritesLoja.Produto(Model))" aria-hidden="true"></i>
+                }
+                <span class="etiqueta etiqueta-@(Model.Condicao.ToLowerInvariant())">@Model.Condicao</span>
+                @if (raridade != "comum")
+                {
+                    <span class="selo-raridade selo-@raridade">@Model.Raridade</span>
+                }
+            </div>
+            <div class="produto-info">
+                <span class="produto-plataforma">@Model.Plataforma?.Nome</span>
+                <h3>@Model.Nome</h3>
+                @* ToString("C") formata como moeda da cultura atual: R$ 99,90 *@
+                <span class="preco">@Model.Preco.ToString("C")</span>
+                @if (Model.Estoque < 1)
+                {
+                    <span class="esgotado">ESGOTADO</span>
+                }
+            </div>
+        </div>
+
+        @* ----- Verso (aparece quando o cartão vira) ----- *@
+        <div class="cartao-verso" aria-hidden="true">
+            <span class="selo-raridade selo-@raridade">@Model.Raridade</span>
+            <h3>@Model.Nome</h3>
+            <p>
+                @if (string.IsNullOrWhiteSpace(Model.Descricao))
+                {
+                    <text>Sem descrição ainda.</text>
+                }
+                else
+                {
+                    @(Model.Descricao.Length > 120 ? Model.Descricao[..120].TrimEnd() + "..." : Model.Descricao)
+                }
+            </p>
+            <span class="verso-acao">VER DETALHES &raquo;</span>
+        </div>
     </div>
 </a>

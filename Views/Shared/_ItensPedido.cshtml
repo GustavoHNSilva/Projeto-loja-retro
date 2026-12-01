@@ -31,6 +31,17 @@
             }
         </tbody>
         <tfoot>
+            @if (Model.Desconto > 0)
+            {
+                <tr>
+                    <th colspan="3" class="text-end">Subtotal</th>
+                    <td>@((Model.Total + Model.Desconto).ToString("C"))</td>
+                </tr>
+                <tr>
+                    <th colspan="3" class="text-end">Cupom @Model.Cupom</th>
+                    <td>-@Model.Desconto.ToString("C")</td>
+                </tr>
+            }
             <tr>
                 <th colspan="3" class="text-end">Total</th>
                 <td><span class="preco">@Model.Total.ToString("C")</span></td>

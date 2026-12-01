@@ -8,6 +8,7 @@
 # Para mudar um desenho: edite o mapa aqui e rode, na pasta do projeto:
 #     python ferramentas/gerar_sprites.py
 
+import math
 import random
 from pathlib import Path
 
@@ -34,6 +35,8 @@ CORES = {
     "E": "#9bbc0f",  # verde claro (tela de portatil)
     "e": "#306230",  # verde escuro (tela de portatil)
     "F": "#ff8a3d",  # laranja
+    "U": "#2b2569",  # montanha distante
+    "u": "#1c1850",  # montanha proxima
 }
 
 SPRITES = {
@@ -265,6 +268,14 @@ Y...Y.Y.Y
 ..DDDDDD.
 ...DDDD..
 """,
+    "nuvem": """
+......WWWW..........
+....WWWWWWWW...WWW..
+..WWWWWWWWWWWWWWWWW.
+.WWWWWWWWWWWWWWWWWWW
+WWWWWWWWWWWWWWWWWWWW
+.WWWWWWWWWWWWWWWWWW.
+""",
     "seta": """
 Y....
 YY...
@@ -307,6 +318,43 @@ def gerar_ceu(tamanho=64, estrelas=26):
     return "\n".join("".join(linha) for linha in mapa)
 
 
+def gerar_montanhas(largura, altura, letra, picos, semente):
+    """Silhueta de montanhas que EMENDA nas pontas (da para repetir na horizontal).
+    Soma de senoides com periodos inteiros: o perfil termina onde comecou."""
+    sorteio = random.Random(semente)
+    ondas = [(k, sorteio.uniform(0, 6.28), 1.0 / k ** 0.6) for k in picos]
+    total = sum(a for _, _, a in ondas)
+    linhas = [["."] * largura for _ in range(altura)]
+    for x in range(largura):
+        valor = sum(a * math.sin(2 * math.pi * k * x / largura + fase) for k, fase, a in ondas) / total
+        # valor vai de -1 a 1; vira uma altura entre 25% e 95% do quadro.
+        topo = int(altura * (1 - (0.6 + 0.35 * valor)))
+        for y in range(max(0, topo), altura):
+            linhas[y][x] = letra
+    return "\n".join("".join(l) for l in linhas)
+
+
+def svg_cru(mapa):
+    """Igual ao para_svg, mas devolve o SVG puro (para gravar como arquivo)."""
+    linhas = mapa.strip("\n").splitlines()
+    altura, largura = len(linhas), max(len(l) for l in linhas)
+    tracos = {}
+    for y, linha in enumerate(linhas):
+        x = 0
+        while x < len(linha):
+            letra = linha[x]
+            if letra == ".":
+                x += 1
+                continue
+            inicio = x
+            while x < len(linha) and linha[x] == letra:
+                x += 1
+            tracos.setdefault(letra, []).append(f"M{inicio} {y}h{x - inicio}v1h-{x - inicio}z")
+    caminhos = "".join(f"<path fill='{CORES[l]}' d='{''.join(ds)}'/>" for l, ds in tracos.items())
+    return (f"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 {largura} {altura}' "
+            f"shape-rendering='crispEdges'>{caminhos}</svg>")
+
+
 def para_svg(mapa):
     """Converte o mapa de letras em (largura, altura, url-do-svg)."""
     linhas = mapa.strip("\n").splitlines()
@@ -340,6 +388,8 @@ def para_svg(mapa):
 def main():
     sprites = dict(SPRITES)
     sprites["ceu"] = gerar_ceu()
+    sprites["montanha-longe"] = gerar_montanhas(96, 28, "U", (1, 2, 5), 7)
+    sprites["montanha-perto"] = gerar_montanhas(80, 20, "u", (2, 3, 7), 21)
 
     variaveis, classes = [], []
     for nome, mapa in sprites.items():
@@ -358,6 +408,11 @@ def main():
     destino = Path(__file__).resolve().parent.parent / "wwwroot" / "css" / "sprites.css"
     destino.write_text(css, encoding="utf-8")
     print(f"{len(sprites)} sprites gravados em {destino}")
+
+    # Icone da aba do navegador: o cartucho (wwwroot/img/favicon.svg).
+    icone = destino.parent.parent / "img" / "favicon.svg"
+    icone.parent.mkdir(exist_ok=True)
+    icone.write_text(svg_cru(sprites["cartucho"]), encoding="utf-8")
 
 
 if __name__ == "__main__":

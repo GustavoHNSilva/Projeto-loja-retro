@@ -38,6 +38,7 @@ namespace LojaRetro.Data
             // ordenar/comparar preços direito. Convertendo para double, o valor vira REAL no banco.
             builder.Entity<Produto>().Property(p => p.Preco).HasConversion<double>();
             builder.Entity<Pedido>().Property(p => p.Total).HasConversion<double>();
+            builder.Entity<Pedido>().Property(p => p.Desconto).HasConversion<double>();
             builder.Entity<ItemPedido>().Property(i => i.PrecoUnitario).HasConversion<double>();
 
             // ----- Nomes únicos -----

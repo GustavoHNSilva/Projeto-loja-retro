@@ -24,6 +24,7 @@ else
                     <th>Produto</th>
                     <th>Plataforma</th>
                     <th>Categoria</th>
+                    <th>Raridade</th>
                     <th>Preço</th>
                     <th>Estoque</th>
                     <th>Situação</th>
@@ -51,6 +52,7 @@ else
                         </td>
                         <td>@produto.Plataforma?.Nome</td>
                         <td>@produto.Categoria?.Nome</td>
+                        <td><span class="selo-raridade selo-@(RaridadeProduto.Css(produto.Raridade))">@produto.Raridade</span></td>
                         <td>@produto.Preco.ToString("C")</td>
                         <td>@produto.Estoque</td>
                         <td>

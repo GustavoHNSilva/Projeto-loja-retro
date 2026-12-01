@@ -86,6 +86,7 @@ namespace LojaRetro.Areas.Admin.Controllers
                 Preco = produto.Preco,
                 Estoque = produto.Estoque,
                 Condicao = produto.Condicao,
+                Raridade = produto.Raridade,
                 Ativo = produto.Ativo,
                 PlataformaId = produto.PlataformaId,
                 CategoriaId = produto.CategoriaId,
@@ -226,6 +227,7 @@ namespace LojaRetro.Areas.Admin.Controllers
             produto.Preco = modelo.Preco!.Value;
             produto.Estoque = modelo.Estoque!.Value;
             produto.Condicao = modelo.Condicao;
+            produto.Raridade = modelo.Raridade;
             produto.Ativo = modelo.Ativo;
             produto.PlataformaId = modelo.PlataformaId!.Value;
             produto.CategoriaId = modelo.CategoriaId!.Value;
@@ -239,6 +241,11 @@ namespace LojaRetro.Areas.Admin.Controllers
             if (!CondicaoProduto.Todas.Contains(modelo.Condicao))
             {
                 ModelState.AddModelError(nameof(modelo.Condicao), "Escolha uma condição válida.");
+            }
+
+            if (!RaridadeProduto.Todas.Contains(modelo.Raridade))
+            {
+                ModelState.AddModelError(nameof(modelo.Raridade), "Escolha uma raridade válida.");
             }
 
             foreach (var arquivo in modelo.NovasImagens)

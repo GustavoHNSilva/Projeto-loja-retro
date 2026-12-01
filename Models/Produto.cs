@@ -27,6 +27,11 @@ namespace LojaRetro.Models
         [Required, StringLength(20)]
         public string Condicao { get; set; } = "Usado";
 
+        // Raridade, no estilo dos jogos: Comum, Raro, Épico ou Lendário.
+        // Muda a cor da borda e o selo do produto na vitrine.
+        [Required, StringLength(20)]
+        public string Raridade { get; set; } = "Comum";
+
         // Produto inativo não aparece na loja, mas continua no banco
         // (útil para não quebrar pedidos antigos que apontam para ele).
         public bool Ativo { get; set; } = true;

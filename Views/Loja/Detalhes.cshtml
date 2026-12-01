@@ -44,7 +44,10 @@
     <div class="col-md-6">
         <span class="produto-plataforma">@Model.Plataforma?.Nome &middot; @Model.Categoria?.Nome</span>
         <h1 class="mt-2">@Model.Nome</h1>
-        <p><span class="etiqueta etiqueta-@(Model.Condicao.ToLowerInvariant())">@Model.Condicao</span></p>
+        <p>
+            <span class="etiqueta etiqueta-@(Model.Condicao.ToLowerInvariant())">@Model.Condicao</span>
+            <span class="selo-raridade selo-@(RaridadeProduto.Css(Model.Raridade))">@Model.Raridade</span>
+        </p>
 
         <p class="preco preco-grande">@Model.Preco.ToString("C")</p>
 

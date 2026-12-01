@@ -9,7 +9,15 @@ namespace LojaRetro.ViewModels
         // ----- Só para exibir (preenchido pelo controller) -----
         public List<ItemCarrinho> Itens { get; set; } = new();
         public List<Endereco> Enderecos { get; set; } = new();
-        public decimal Total => Itens.Sum(i => i.Quantidade * (i.Produto?.Preco ?? 0));
+        // Soma dos itens, antes do cupom.
+        public decimal Subtotal => Itens.Sum(i => i.Quantidade * (i.Produto?.Preco ?? 0));
+
+        // Cupom aplicado automaticamente pelo controller (ex.: "VIDA EXTRA" na primeira compra).
+        public string? Cupom { get; set; }
+        public decimal Desconto { get; set; }
+
+        // O que o cliente paga: subtotal menos o desconto.
+        public decimal Total => Subtotal - Desconto;
 
         // ----- O que o formulário envia -----
         // Id de um endereço já salvo. Vazio (null) = a pessoa vai digitar um endereço novo.

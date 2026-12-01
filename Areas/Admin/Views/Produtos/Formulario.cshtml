@@ -15,12 +15,12 @@
     <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
 
     <div class="row g-3">
-        <div class="col-md-8">
+        <div class="col-md-6">
             <label asp-for="Nome" class="form-label"></label>
             <input asp-for="Nome" class="form-control" />
             <span asp-validation-for="Nome" class="text-danger"></span>
         </div>
-        <div class="col-md-4">
+        <div class="col-md-3">
             <label asp-for="Condicao" class="form-label"></label>
             <select asp-for="Condicao" class="form-select">
                 @foreach (var condicao in CondicaoProduto.Todas)
@@ -29,6 +29,17 @@
                 }
             </select>
             <span asp-validation-for="Condicao" class="text-danger"></span>
+        </div>
+        <div class="col-md-3">
+            <label asp-for="Raridade" class="form-label"></label>
+            @* Comum, Raro, Épico ou Lendário: muda a cor da borda do produto na vitrine. *@
+            <select asp-for="Raridade" class="form-select">
+                @foreach (var raridade in RaridadeProduto.Todas)
+                {
+                    <option value="@raridade">@raridade</option>
+                }
+            </select>
+            <span asp-validation-for="Raridade" class="text-danger"></span>
         </div>
 
         <div class="col-md-6">

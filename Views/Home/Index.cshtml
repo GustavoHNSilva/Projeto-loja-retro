@@ -40,8 +40,13 @@
     </div>
 
     <p class="hero-moeda piscando">INSERT COIN</p>
-    <h1 class="hero-titulo">LOJA<span>RETRO</span></h1>
-    <p class="hero-texto">
+    @* A logo é o título da página. O h1 de texto fica só para leitores de tela e buscadores. *@
+    <h1 class="hero-logo">
+        <span class="visually-hidden">LojaRetro - jogos, retrô, colecionáveis</span>
+        <img src="~/img/logo.webp" alt="" width="1000" height="667" fetchpriority="high" />
+    </h1>
+    @* data-digitar: o jogo.js escreve o texto letra por letra, como diálogo de RPG. *@
+    <p class="hero-texto" data-digitar>
         Jogos, consoles, acessórios e colecionáveis das gerações de 8, 16 e 32 bits.
     </p>
 

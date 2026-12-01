@@ -57,6 +57,19 @@ namespace LojaRetro.Controllers
             return View();
         }
 
+        // Tela para erros HTTP sem corpo (ligada em Program.cs por UseStatusCodePagesWithReExecute).
+        // 404 = "GAME OVER" com contagem regressiva; os demais códigos usam a tela de erro genérica.
+        // [Route] cria a URL /erro/{codigo} (o "int" só aceita números).
+        [Route("erro/{codigo:int}")]
+        public IActionResult CodigoStatus(int codigo)
+        {
+            if (codigo == 404)
+            {
+                return View("GameOver");
+            }
+            return View("Error", new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
+        }
+
         // Página de erro genérica (usada fora do ambiente de desenvolvimento).
         [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
         public IActionResult Error()

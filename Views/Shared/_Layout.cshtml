@@ -4,6 +4,10 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewData["Title"] - LojaRetro</title>
+    @* Ícone da aba do navegador (o cartucho pixelado) e imagem de pré-visualização ao compartilhar o link. *@
+    <link rel="icon" type="image/svg+xml" href="~/img/favicon.svg" />
+    <meta property="og:title" content="LojaRetro - Jogos, retrô, colecionáveis" />
+    <meta property="og:image" content="@($"{Context.Request.Scheme}://{Context.Request.Host}/img/logo.webp")" />
     @* Fontes pixeladas (Google Fonts): "Press Start 2P" para títulos e "VT323" para o texto. *@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -15,20 +19,44 @@
     <link rel="stylesheet" href="~/LojaRetro.styles.css" asp-append-version="true" />
 </head>
 <body>
+    @* Barra de XP: enche conforme você rola a página (js/jogo.js). Só enfeite. *@
+    <div class="xp" aria-hidden="true"><i></i><span>LV 1</span></div>
+
+    @* Paisagem de fundo (nuvens e montanhas) com efeito parallax: as camadas andam
+       em velocidades diferentes quando a página rola. Só enfeite, por isso aria-hidden. *@
+    <div class="paisagem" aria-hidden="true">
+        <i class="sprite sprite-nuvem nuvem" style="--x: 8%;  --y: 14%; --t: 90s"></i>
+        <i class="sprite sprite-nuvem nuvem" style="--x: 55%; --y: 8%;  --t: 120s"></i>
+        <i class="sprite sprite-nuvem nuvem nuvem-pequena" style="--x: 30%; --y: 30%; --t: 75s"></i>
+        <i class="sprite sprite-nuvem nuvem nuvem-pequena" style="--x: 80%; --y: 24%; --t: 100s"></i>
+        <div class="montanhas montanhas-longe" data-parallax="0.12"></div>
+        <div class="montanhas montanhas-perto" data-parallax="0.25"></div>
+    </div>
+
+    @* Tela de "CARREGANDO..." mostrada ao trocar de página. *@
+    <div id="carregando" class="carregando" hidden aria-hidden="true">
+        <p>CARREGANDO...</p>
+        <div class="carregando-barra"><i></i></div>
+    </div>
+
     <header>
-        @* HUD: placar no estilo dos jogos. É enfeite (aria-hidden esconde dos leitores de tela),
-           mas a moeda mostra o número real de itens no carrinho. *@
-        <div class="hud" aria-hidden="true">
-            <span>1UP <b>000000</b></span>
-            <span class="hud-recorde">HI-SCORE <b>999990</b></span>
-            <span class="hud-vidas">
+        @* HUD: placar no estilo dos jogos. Os números são enfeite (aria-hidden), mas as moedas
+           mostram o total real de itens no carrinho. O botão de som é acessível. *@
+        <div class="hud">
+            <span aria-hidden="true">1UP <b id="hud-pontos">000000</b></span>
+            <span class="hud-hp" aria-hidden="true">
+                HP <span class="hp-barra"><i id="hud-hp"></i></span>
+            </span>
+            <span class="hud-recorde" aria-hidden="true">HI-SCORE <b>999990</b></span>
+            <span class="hud-vidas" aria-hidden="true">
                 <i class="sprite sprite-coracao"></i>
                 <i class="sprite sprite-coracao"></i>
                 <i class="sprite sprite-coracao-vazio"></i>
-                <i class="sprite sprite-moeda girando"></i>
+                <i class="sprite sprite-moeda girando" id="hud-moeda"></i>
                 @* Contador de verdade: quantas unidades há no carrinho (View Component). *@
-                <span>x<b>@await Component.InvokeAsync("ContadorCarrinho")</b></span>
+                <span>x<b id="hud-moedas">@await Component.InvokeAsync("ContadorCarrinho")</b></span>
             </span>
+            <button type="button" id="som-botao" class="hud-som" aria-pressed="false" aria-label="Ligar efeitos sonoros">SOM: OFF</button>
         </div>
 
         <nav class="navbar navbar-expand-sm navbar-dark menu-principal">
@@ -79,6 +107,8 @@
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
+    @* Toda a "gamificação": som 8 bits, código Konami, digitando, moedas, carregando... *@
+    <script src="~/js/jogo.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

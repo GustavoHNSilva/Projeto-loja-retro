@@ -7,14 +7,18 @@
     ViewData["Title"] = "Entrar";
 }
 
-<h1>@ViewData["Title"]</h1>
+@* Tela de "seleção de jogador", como no começo de um jogo de 2 jogadores. *@
+<div class="player-tela">
+    <img class="player-logo" src="~/img/logo-pequena.webp" alt="LojaRetro" />
+    <h1 class="player-titulo"><span class="piscando-lento">PLAYER 1</span></h1>
+    <p class="player-sub">INSIRA SEUS DADOS</p>
+</div>
 
-<div class="row">
-    <div class="col-md-7 col-lg-5">
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
         <section>
             <form id="account" method="post" asp-route-returnUrl="@Model.ReturnUrl">
-                <h2>Continue de onde parou.</h2>
-                <hr />
+                <h2 class="visually-hidden">Entrar</h2>
 
                 @* Erros gerais (ex.: "E-mail ou senha incorretos") aparecem aqui. *@
                 <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>

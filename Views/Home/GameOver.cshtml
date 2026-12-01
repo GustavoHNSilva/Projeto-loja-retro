@@ -1,0 +1,57 @@
+@{
+    ViewData["Title"] = "Game Over";
+    ViewData["ClasseMain"] = "tela-livre";
+}
+
+@* Tela de 404: GAME OVER com contagem regressiva. Quando chega a 0, volta para o início.
+   Apertar "Continuar" volta na hora; "Pausar" interrompe a contagem. *@
+<section class="game-over">
+    <div class="game-over-vidas" aria-label="Sem vidas">
+        <i class="sprite sprite-coracao-vazio" aria-hidden="true"></i>
+        <i class="sprite sprite-coracao-vazio" aria-hidden="true"></i>
+        <i class="sprite sprite-coracao-vazio" aria-hidden="true"></i>
+    </div>
+
+    <h1 class="game-over-titulo">GAME OVER</h1>
+    <p class="game-over-texto">Esta página não existe, ou foi removida da fase.</p>
+
+    <p class="continue">CONTINUE? <b id="contagem">9</b></p>
+
+    <div class="game-over-botoes">
+        <a asp-controller="Home" asp-action="Index" class="btn btn-lg btn-primary" id="continuar">Continuar</a>
+        <button type="button" class="btn btn-lg btn-secondary" id="pausar">Pausar</button>
+    </div>
+
+    <div class="game-over-enfeites" aria-hidden="true">
+        <i class="sprite sprite-monstro flutuando"></i>
+        <i class="sprite sprite-nave flutuando"></i>
+    </div>
+</section>
+
+@section Scripts {
+    <script>
+        // Contagem regressiva 9...0. Ao zerar, volta ao início (como o "Continue?" dos fliperamas).
+        (function () {
+            var restante = 9;
+            var visor = document.getElementById("contagem");
+            var pausado = false;
+
+            var relogio = setInterval(function () {
+                if (pausado) return;
+                restante--;
+                visor.textContent = restante;
+                if (window.LojaSom) { window.LojaSom.tocar("clique"); }
+                if (restante <= 0) {
+                    clearInterval(relogio);
+                    window.location.href = document.getElementById("continuar").href;
+                }
+            }, 1000);
+
+            var botao = document.getElementById("pausar");
+            botao.addEventListener("click", function () {
+                pausado = !pausado;
+                botao.textContent = pausado ? "Retomar" : "Pausar";
+            });
+        })();
+    </script>
+}

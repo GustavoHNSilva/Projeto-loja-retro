@@ -67,6 +67,21 @@ categorias e pedidos). O cliente compra pela **Loja**.
 4. **Sair**, entrar como **admin** → **Admin → Pedidos** → mudar o status do pedido.
 5. **Admin → Produtos** → cadastrar um produto novo com fotos.
 
+## Detalhes de jogo (para mostrar na apresentação)
+
+| O quê | Como ver |
+|---|---|
+| **Barra de XP** no topo | Role a página: ela enche e o nível (LV) sobe |
+| **Barra de HP** | Cometa um erro (ex.: senha errada): a vida cai |
+| **Som 8 bits** | Botão **SOM: OFF** no topo (começa desligado) |
+| **Moeda voando** | Adicione um produto ao carrinho: a moeda voa até o contador |
+| **Cartões que viram** | Passe o mouse num produto: o verso mostra a descrição |
+| **Raridade** | Comum, Raro, Épico e Lendário (cor da borda e selo); o admin escolhe no cadastro do produto |
+| **Cupom VIDA EXTRA** | 10% de desconto automático na primeira compra de cada cliente |
+| **Inventário e Fase completa** | O carrinho é um inventário com espaços; fechar o pedido mostra "FASE COMPLETA!" |
+| **Game Over** | Abra um endereço que não existe (ex.: `/qualquer-coisa`) |
+| **Código Konami** | Na página inicial: ↑ ↑ ↓ ↓ ← → ← → B A |
+
 ## Estrutura do projeto
 
 | Pasta | O que tem |
@@ -79,7 +94,7 @@ categorias e pedidos). O cliente compra pela **Loja**.
 | `Areas/Identity/` | Telas de login e cadastro em português |
 | `ViewModels/` | Classes feitas sob medida para cada formulário/tela |
 | `Views/` | Telas em Razor (HTML + C#) |
-| `wwwroot/` | CSS, scripts e as fotos enviadas (`img/produtos`) |
+| `wwwroot/` | CSS, scripts (`js/jogo.js` = efeitos de jogo), logo e as fotos enviadas (`img/produtos`) |
 
 ## Problemas comuns
 

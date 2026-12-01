@@ -87,8 +87,19 @@
                     <span>@((item.Quantidade * item.Produto.Preco).ToString("C"))</span>
                 </li>
             }
+            @if (Model.Desconto > 0)
+            {
+                <li>
+                    <span>Subtotal</span>
+                    <span>@Model.Subtotal.ToString("C")</span>
+                </li>
+                <li class="resumo-cupom">
+                    <span><i class="sprite sprite-coracao" aria-hidden="true"></i> Cupom @Model.Cupom (-10%)</span>
+                    <span>-@Model.Desconto.ToString("C")</span>
+                </li>
+            }
             <li class="resumo-total">
-                <span>Total</span>
+                <span>PONTUAÇÃO TOTAL</span>
                 <span class="preco">@Model.Total.ToString("C")</span>
             </li>
         </ul>

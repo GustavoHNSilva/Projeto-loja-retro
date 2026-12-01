@@ -72,13 +72,32 @@ namespace LojaRetro.Controllers
             }
 
             var enderecos = await ObterEnderecosAsync();
-            return View(new FinalizarPedidoViewModel
+            var modelo = new FinalizarPedidoViewModel
             {
                 Itens = itens,
                 Enderecos = enderecos,
                 // Já deixa marcado o primeiro endereço salvo, se houver.
                 EnderecoId = enderecos.FirstOrDefault()?.Id
-            });
+            };
+            await AplicarVidaExtraAsync(modelo);
+            return View(modelo);
+        }
+
+        // ---------------------------------------------------------------
+        // Cupom "VIDA EXTRA": 10% de desconto na PRIMEIRA compra de cada usuário.
+        // É aplicado automaticamente (sem digitar código). "Primeira compra" = o usuário
+        // ainda não tem nenhum pedido (nem cancelado, para ninguém repetir o cupom).
+        // ---------------------------------------------------------------
+        private const string NomeCupomVidaExtra = "VIDA EXTRA";
+        private const decimal PercentualVidaExtra = 0.10m;
+
+        private async Task AplicarVidaExtraAsync(FinalizarPedidoViewModel modelo)
+        {
+            if (!await _context.Pedidos.AnyAsync(p => p.UsuarioId == UsuarioId))
+            {
+                modelo.Cupom = NomeCupomVidaExtra;
+                modelo.Desconto = Math.Round(modelo.Subtotal * PercentualVidaExtra, 2);
+            }
         }
 
         // POST /Pedidos/Finalizar  (botão "Confirmar pedido")
@@ -89,6 +108,8 @@ namespace LojaRetro.Controllers
             // (Nunca confie em preço ou quantidade enviados pelo navegador!)
             modelo.Itens = await ObterItensAsync();
             modelo.Enderecos = await ObterEnderecosAsync();
+            // O desconto é SEMPRE recalculado aqui no servidor; nada vem do formulário.
+            await AplicarVidaExtraAsync(modelo);
 
             if (modelo.Itens.Count == 0)
             {
@@ -178,7 +199,10 @@ namespace LojaRetro.Controllers
                 });
                 produto.Estoque -= item.Quantidade; // dá baixa no estoque
             }
-            pedido.Total = pedido.ItensPedido.Sum(i => i.Quantidade * i.PrecoUnitario);
+            var subtotal = pedido.ItensPedido.Sum(i => i.Quantidade * i.PrecoUnitario);
+            pedido.Cupom = modelo.Cupom;
+            pedido.Desconto = modelo.Desconto;
+            pedido.Total = subtotal - pedido.Desconto;
 
             _context.Pedidos.Add(pedido);
             _context.ItensCarrinho.RemoveRange(modelo.Itens); // esvazia o carrinho
@@ -187,7 +211,8 @@ namespace LojaRetro.Controllers
             // (pedido, itens, estoque, carrinho vazio) ou não grava nada.
             await _context.SaveChangesAsync();
 
-            TempData["Sucesso"] = "Pedido realizado! Agora é só aguardar as instruções de pagamento.";
+            // Faz a tela de detalhes mostrar o banner "FASE COMPLETA!" (só nesta visita).
+            TempData["FaseCompleta"] = true;
             return RedirectToAction(nameof(Detalhes), new { id = pedido.Id });
         }
     }

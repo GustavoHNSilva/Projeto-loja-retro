@@ -36,6 +36,10 @@ namespace LojaRetro.ViewModels
         [Display(Name = "Condição")]
         public string Condicao { get; set; } = "Usado";
 
+        [Required(ErrorMessage = "Escolha a raridade.")]
+        [Display(Name = "Raridade")]
+        public string Raridade { get; set; } = "Comum";
+
         [Display(Name = "Ativo (aparece na loja)")]
         public bool Ativo { get; set; } = true;
 

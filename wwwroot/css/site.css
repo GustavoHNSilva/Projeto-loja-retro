@@ -1408,7 +1408,626 @@ a.fase:hover {
 .piscando-lento { animation: piscar-lento 1.6s steps(1) infinite; }
 
 
-/* ---------- 17. Acessibilidade ----------
+/* ---------- 17. Gamificação ----------
+   Barra de XP, paisagem (nuvens e montanhas), HUD com HP e som, "carregando...",
+   moldura de RPG, raridades, cartões que viram, inventário, fase completa,
+   Game Over, tela de jogador e efeitos do código Konami. */
+
+body {
+  padding-top: 14px; /* espaço para a barra de XP fixa no topo */
+}
+
+/* ----- Barra de XP (enche conforme a página rola) ----- */
+.xp {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 1900;
+  height: 14px;
+  background: var(--preto);
+  border-bottom: 2px solid var(--painel-claro);
+}
+.xp i {
+  display: block;
+  width: 0;
+  height: 100%;
+  background: linear-gradient(90deg, var(--verde), var(--amarelo));
+}
+/* Divisórias de "blocos" por cima da barra. */
+.xp::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(90deg, transparent 0 14px, rgba(7, 6, 26, .85) 14px 16px);
+}
+.xp span {
+  position: absolute;
+  right: .6rem;
+  top: 0;
+  z-index: 1;
+  font-family: var(--fonte-titulo);
+  font-size: 7px;
+  line-height: 12px;
+  color: var(--creme);
+  text-shadow: 1px 1px 0 var(--preto);
+}
+
+/* ----- Paisagem de fundo: nuvens que derivam e montanhas com parallax ----- */
+.paisagem {
+  position: fixed;
+  inset: 0;
+  z-index: -1; /* atrás de todo o conteúdo */
+  overflow: hidden;
+  pointer-events: none;
+}
+.nuvem {
+  --u: 8px;
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  opacity: .1;
+  animation: deriva var(--t) linear infinite alternate;
+}
+.nuvem-pequena {
+  --u: 5px;
+  opacity: .07;
+}
+@keyframes deriva {
+  from { transform: translateX(0); }
+  to { transform: translateX(34vw); }
+}
+.montanhas {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-repeat: repeat-x;
+  background-position: 0 100%;
+  image-rendering: pixelated;
+}
+/* O tamanho de cada camada = tamanho do desenho (px de jogo) x 8. */
+.montanhas-longe {
+  height: 224px;
+  background-image: var(--spr-montanha-longe);
+  background-size: 768px 224px;
+}
+.montanhas-perto {
+  height: 160px;
+  background-image: var(--spr-montanha-perto);
+  background-size: 640px 160px;
+}
+
+/* ----- HUD: barra de HP, botão de som e animação do contador de moedas ----- */
+.hud {
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: .4rem 1.5rem;
+}
+.hud-hp {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  color: var(--creme);
+}
+.hp-barra {
+  position: relative;
+  display: inline-block;
+  width: 96px;
+  height: 12px;
+  background: var(--preto);
+  border: 2px solid var(--creme);
+}
+.hp-barra i {
+  display: block;
+  height: 100%;
+  width: 100%;
+  background: var(--verde);
+  transition: width .4s steps(8);
+}
+/* Divisórias de "blocos de vida". */
+.hp-barra::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(90deg, transparent 0 8px, var(--preto) 8px 10px);
+}
+/* Erros na tela custam vida: a barra fica vermelha e treme. */
+.hp-barra.dano i {
+  background: var(--vermelho);
+}
+.hp-barra.dano {
+  animation: tremer .4s steps(2) 3;
+}
+@keyframes tremer {
+  0%, 100% { transform: translateX(0); }
+  50% { transform: translateX(3px); }
+}
+.hud-som,
+.hud-som:hover {
+  padding: .2rem .5rem;
+  background: transparent;
+  border: 2px solid var(--fraco);
+  color: var(--fraco);
+  font-family: var(--fonte-titulo);
+  font-size: .55rem;
+  cursor: pointer;
+}
+.hud-som:hover {
+  color: var(--creme);
+  border-color: var(--creme);
+}
+.hud-som.ligado {
+  color: var(--verde);
+  border-color: var(--verde);
+}
+.hud-som:focus-visible {
+  outline: 3px dashed var(--ciano);
+  outline-offset: 3px;
+}
+#hud-moedas.pulo {
+  display: inline-block;
+  animation: pulo .9s steps(6) 1;
+  color: var(--verde);
+}
+@keyframes pulo {
+  0%, 100% { transform: translateY(0) scale(1); }
+  30% { transform: translateY(-6px) scale(1.5); }
+  60% { transform: translateY(0) scale(1.2); }
+}
+@media (max-width: 767px) {
+  .hud-hp, .hud-recorde { display: none; }
+}
+
+/* ----- Tela de "CARREGANDO..." ----- */
+.carregando {
+  position: fixed;
+  inset: 0;
+  z-index: 3000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.5rem;
+  background: rgba(7, 6, 26, .93);
+  font-family: var(--fonte-titulo);
+  color: var(--creme);
+}
+.carregando[hidden] { display: none; }
+.carregando p {
+  margin: 0;
+  font-size: .9rem;
+}
+.carregando-barra {
+  width: min(320px, 70vw);
+  height: 24px;
+  padding: 3px;
+  border: var(--px) solid var(--creme);
+  background: var(--preto);
+}
+.carregando-barra i {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: repeating-linear-gradient(90deg, var(--amarelo) 0 16px, transparent 16px 20px);
+  animation: carregar 1.2s steps(12) infinite;
+}
+@keyframes carregar {
+  from { width: 0; }
+  to { width: 100%; }
+}
+
+/* ----- Moedas voando para o carrinho e chuva do código Konami ----- */
+.moeda-voando {
+  --u: 4px;
+  position: fixed;
+  z-index: 3500;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  transition: left .6s linear, top .6s cubic-bezier(.5, -.7, .8, .6), transform .6s;
+}
+.moeda-chuva {
+  --u: 5px;
+  position: fixed;
+  top: -40px;
+  z-index: 3400;
+  pointer-events: none;
+  animation: cair 3s linear forwards, girar-moeda .6s steps(4) infinite;
+}
+@keyframes cair {
+  to { top: 108vh; }
+}
+.aviso-jogo {
+  position: fixed;
+  right: 1rem;
+  bottom: 1rem;
+  z-index: 3600;
+  padding: 1rem 1.25rem;
+  background: var(--painel);
+  border: var(--px) solid var(--amarelo);
+  box-shadow: 0 0 0 var(--px) var(--preto), 6px 6px 0 var(--px) rgba(0, 0, 0, .5);
+  font-family: var(--fonte-titulo);
+  font-size: .7rem;
+  color: var(--amarelo);
+  animation: piscar 1s steps(1) 3;
+}
+/* Código Konami: as cores giram pelo arco-íris por 12 segundos. O filtro vai em cada bloco
+   da página (e não no <body>) para não bagunçar os elementos de posição fixa. */
+body.modo-secreto header,
+body.modo-secreto main,
+body.modo-secreto footer,
+body.modo-secreto .paisagem {
+  animation: arcoiris 2.5s linear infinite;
+}
+@keyframes arcoiris {
+  from { filter: hue-rotate(0deg); }
+  to { filter: hue-rotate(360deg); }
+}
+
+/* ----- Texto "digitando": cursor piscando no fim ----- */
+.digitando::after {
+  content: "\2588";
+  margin-left: 2px;
+  color: var(--amarelo);
+  animation: piscar .6s steps(1) infinite;
+}
+
+/* ----- Moldura de RPG: cantos em "L" nos painéis ----- */
+.tela,
+.powerup {
+  position: relative;
+}
+.tela::before,
+.fase::before,
+.console-cartao::before,
+.powerup::before,
+.chamada::before,
+.fase-completa::before {
+  content: "";
+  position: absolute;
+  inset: 6px;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    linear-gradient(var(--moldura, var(--ciano)) 0 0) left top / 14px 4px no-repeat,
+    linear-gradient(var(--moldura, var(--ciano)) 0 0) left top / 4px 14px no-repeat,
+    linear-gradient(var(--moldura, var(--ciano)) 0 0) right top / 14px 4px no-repeat,
+    linear-gradient(var(--moldura, var(--ciano)) 0 0) right top / 4px 14px no-repeat,
+    linear-gradient(var(--moldura, var(--ciano)) 0 0) left bottom / 14px 4px no-repeat,
+    linear-gradient(var(--moldura, var(--ciano)) 0 0) left bottom / 4px 14px no-repeat,
+    linear-gradient(var(--moldura, var(--ciano)) 0 0) right bottom / 14px 4px no-repeat,
+    linear-gradient(var(--moldura, var(--ciano)) 0 0) right bottom / 4px 14px no-repeat;
+}
+.fase:hover::before,
+.console-cartao:hover::before {
+  --moldura: var(--amarelo);
+}
+.tela-livre::before { display: none; }
+/* Os selos/etiquetas ficam por cima dos cantos. */
+.fase .selo { z-index: 2; }
+
+/* ----- Raridade: cor da borda e selo ----- */
+.raridade-comum { --cor-raridade: var(--creme); }
+.raridade-raro { --cor-raridade: #4da3ff; }
+.raridade-epico { --cor-raridade: var(--roxo); }
+.raridade-lendario { --cor-raridade: var(--amarelo); }
+
+.selo-raridade {
+  display: inline-block;
+  padding: .35rem .5rem;
+  font-family: var(--fonte-titulo);
+  font-size: .5rem;
+  text-transform: uppercase;
+  color: var(--preto);
+  background: var(--fraco);
+  box-shadow: 3px 3px 0 0 var(--preto);
+}
+.selo-raro { background: #4da3ff; }
+.selo-epico { background: var(--roxo); color: var(--creme); }
+.selo-lendario {
+  background: var(--amarelo);
+  animation: brilho-lendario 1.4s steps(2) infinite;
+}
+@keyframes brilho-lendario {
+  50% { background: #fff3b0; }
+}
+.produto-foto .selo-raridade {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+}
+.raridade-lendario .cartao-frente,
+.slot.raridade-lendario {
+  animation: aura-lendaria 1.6s steps(2) infinite;
+}
+@keyframes aura-lendaria {
+  50% { box-shadow: 0 0 0 var(--px) var(--preto), 0 0 18px 2px rgba(255, 207, 51, .55), 8px 8px 0 var(--px) rgba(0, 0, 0, .45); }
+}
+
+/* ----- Cartões que viram (frente = produto, verso = descrição) ----- */
+.produto-cartao,
+.produto-cartao:hover {
+  display: block;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  transform: none;
+  perspective: 900px;
+}
+.cartao-giro {
+  position: relative;
+  display: grid;
+  transform-style: preserve-3d;
+  transition: transform .5s steps(10);
+}
+.cartao-frente,
+.cartao-verso {
+  grid-area: 1 / 1;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  display: flex;
+  flex-direction: column;
+  background: var(--painel);
+  border: var(--px) solid var(--cor-raridade, var(--creme));
+  box-shadow: 0 0 0 var(--px) var(--preto), 8px 8px 0 var(--px) rgba(0, 0, 0, .45);
+}
+.cartao-verso {
+  transform: rotateY(180deg);
+  align-items: center;
+  justify-content: center;
+  gap: .9rem;
+  padding: 1.25rem 1rem;
+  text-align: center;
+  background: var(--painel-claro);
+  color: var(--creme);
+}
+.cartao-verso h3 {
+  margin: 0;
+  font-size: .7rem;
+  line-height: 1.6;
+  color: var(--amarelo);
+  text-shadow: none;
+}
+.cartao-verso p {
+  margin: 0;
+  color: var(--fraco);
+  line-height: 1.15;
+}
+.verso-acao {
+  font-family: var(--fonte-titulo);
+  font-size: .55rem;
+  color: var(--ciano);
+}
+/* Só vira com o mouse em telas que têm mouse; o teclado (foco) vira em qualquer tela. */
+@media (hover: hover) {
+  .produto-cartao:hover .cartao-giro { transform: rotateY(180deg); }
+}
+.produto-cartao:focus-visible { outline: none; }
+.produto-cartao:focus-visible .cartao-giro { transform: rotateY(180deg); }
+
+/* ----- Inventário (carrinho) ----- */
+.vida-extra {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+  padding: .9rem 1.1rem;
+  background: var(--painel-claro);
+  border: var(--px) dashed var(--vermelho);
+}
+.vida-extra b {
+  font-family: var(--fonte-titulo);
+  font-size: .7rem;
+  font-weight: normal;
+  color: var(--vermelho);
+}
+.inventario {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(11.5rem, 1fr));
+  gap: 1.25rem;
+  margin: 1.5rem 0;
+  padding: 1.25rem;
+  background: var(--preto);
+  border: var(--px) solid var(--fraco);
+}
+.slot {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: .55rem;
+  padding: .85rem;
+  background: var(--painel);
+  border: var(--px) solid var(--cor-raridade, var(--fraco));
+  box-shadow: inset 0 0 0 2px var(--preto);
+}
+.slot-vazio {
+  min-height: 15rem;
+  background: rgba(255, 255, 255, .03);
+  border: var(--px) dashed var(--painel-claro);
+  box-shadow: none;
+}
+.slot-qtd {
+  position: absolute;
+  top: -12px;
+  right: -12px;
+  z-index: 2;
+  padding: .35rem .45rem;
+  background: var(--amarelo);
+  color: var(--preto);
+  font-family: var(--fonte-titulo);
+  font-size: .6rem;
+  box-shadow: 3px 3px 0 0 var(--preto);
+}
+.slot-foto {
+  width: 100%;
+  border: 3px solid var(--painel-claro);
+}
+.slot-foto .sprite { --u: 5px; }
+.slot h3 {
+  margin: 0;
+  text-align: center;
+  font-size: .6rem;
+  line-height: 1.6;
+  color: var(--creme);
+  text-shadow: none;
+}
+.slot-subtotal {
+  font-size: 1.05rem;
+  color: var(--fraco);
+}
+.pontuacao {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem 1.5rem;
+  padding: 1rem 1.25rem;
+  background: var(--preto);
+  border: var(--px) solid var(--amarelo);
+  font-family: var(--fonte-titulo);
+}
+.pontuacao span {
+  font-size: .7rem;
+  color: var(--creme);
+}
+.pontuacao b {
+  font-weight: normal;
+  font-size: 1.3rem;
+  color: var(--amarelo);
+  text-shadow: 3px 3px 0 var(--vermelho-sombra);
+}
+.resumo-cupom {
+  color: var(--vermelho);
+}
+.resumo-cupom .sprite { --u: 2px; margin-right: .35rem; }
+
+/* ----- "FASE COMPLETA!" (depois de fechar o pedido) ----- */
+.fase-completa {
+  position: relative;
+  margin-bottom: 2rem;
+  padding: 2rem 1rem;
+  text-align: center;
+  background: linear-gradient(180deg, var(--painel-claro), var(--painel));
+  border: var(--px) solid var(--amarelo);
+  box-shadow: 0 0 0 var(--px) var(--preto), 0 0 28px rgba(255, 207, 51, .25);
+}
+.fase-completa h2 {
+  margin: 1rem 0;
+  font-size: clamp(1.1rem, 4.5vw, 2rem);
+  color: var(--amarelo);
+  text-shadow: 3px 3px 0 var(--vermelho-sombra), 6px 6px 0 var(--preto);
+  animation: piscar-lento 1.6s steps(1) infinite;
+}
+.fase-completa-estrelas .sprite {
+  --u: 6px;
+  margin: 0 .5rem;
+}
+.fase-completa-estrelas .sprite:nth-child(2) { --u: 9px; }
+.fase-completa-pontos {
+  font-family: var(--fonte-titulo);
+  font-size: .7rem;
+  color: var(--creme);
+}
+.fase-completa-pontos b {
+  margin: 0 .35rem;
+  font-weight: normal;
+  font-size: 1rem;
+  color: var(--verde);
+}
+.fase-completa-botoes {
+  display: flex;
+  justify-content: center;
+  padding: var(--px);
+  margin-top: 1rem;
+}
+
+/* ----- Tela "PLAYER 1" do login e "NOVO JOGADOR" do cadastro ----- */
+.player-tela {
+  margin-bottom: 1.75rem;
+  text-align: center;
+}
+.player-logo {
+  display: block;
+  width: min(260px, 70%);
+  height: auto;
+  margin: 0 auto 1rem;
+}
+.player-titulo {
+  margin: 0 0 .75rem;
+  font-size: clamp(1.2rem, 5vw, 2rem);
+  color: var(--amarelo);
+  text-shadow: 3px 3px 0 var(--vermelho-sombra), 6px 6px 0 var(--preto);
+}
+.player-sub {
+  margin: 0;
+  font-family: var(--fonte-titulo);
+  font-size: .7rem;
+  color: var(--ciano);
+}
+
+/* ----- GAME OVER (página 404) ----- */
+.game-over {
+  position: relative;
+  padding: 3rem 1rem 4rem;
+  text-align: center;
+}
+.game-over-vidas .sprite {
+  --u: 6px;
+  margin: 0 .5rem;
+}
+.game-over-titulo {
+  margin: 1.5rem 0 1rem;
+  font-size: clamp(2rem, 9vw, 4.5rem);
+  color: var(--vermelho);
+  text-shadow: 4px 4px 0 var(--vermelho-sombra), 8px 8px 0 var(--preto);
+}
+.game-over-texto {
+  color: var(--fraco);
+}
+.continue {
+  margin: 1.5rem 0;
+  font-family: var(--fonte-titulo);
+  font-size: 1rem;
+  color: var(--creme);
+}
+.continue b {
+  margin-left: .75rem;
+  font-weight: normal;
+  font-size: 2.4rem;
+  color: var(--amarelo);
+  text-shadow: 4px 4px 0 var(--vermelho-sombra);
+}
+.game-over-botoes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1.5rem;
+  padding: var(--px);
+}
+.game-over-enfeites {
+  margin-top: 2.5rem;
+}
+.game-over-enfeites .sprite {
+  --u: 6px;
+  margin: 0 2rem;
+}
+
+/* ----- Logo da página inicial ----- */
+.hero-logo {
+  width: min(640px, 94%);
+  margin: 0 auto 1rem;
+  line-height: 0;
+  text-shadow: none;
+}
+.hero-logo img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+
+/* ---------- 18. Acessibilidade ----------
    Quem configurou o sistema para "reduzir movimento" não vê as animações. */
 @media (prefers-reduced-motion: reduce) {
   *,

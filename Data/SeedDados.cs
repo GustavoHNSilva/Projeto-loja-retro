@@ -121,6 +121,18 @@ namespace LojaRetro.Data
                     ("Boneco Sonic 15 cm", "Figura de vinil do Sonic, na caixa original.", 79.90m, 0, "Lacrado", "Mega Drive", "Colecionável"),
                 };
 
+                // Raridade de alguns produtos (os que não estão aqui ficam "Comum").
+                var raridades = new Dictionary<string, string>
+                {
+                    ["Streets of Rage 2"] = "Raro",
+                    ["Super Mario World"] = "Raro",
+                    ["Console Nintendo 64"] = "Raro",
+                    ["Console Mega Drive III"] = "Raro",
+                    ["Donkey Kong Country"] = "Épico",
+                    ["Console Super Nintendo"] = "Épico",
+                    ["Revista Ação Games nº 1"] = "Lendário",
+                };
+
                 foreach (var d in demo)
                 {
                     context.Produtos.Add(new Produto
@@ -130,6 +142,7 @@ namespace LojaRetro.Data
                         Preco = d.Preco,
                         Estoque = d.Estoque,
                         Condicao = d.Condicao,
+                        Raridade = raridades.GetValueOrDefault(d.Nome, "Comum"),
                         PlataformaId = plat[d.Plataforma],
                         CategoriaId = cat[d.Categoria]
                     });
