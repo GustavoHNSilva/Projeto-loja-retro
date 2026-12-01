@@ -381,3 +381,37 @@
         window.addEventListener("pageshow", esconderCarregando);
     }
 })();
+
+// ----------------------------------------------------------------------------
+// Cabeçalho que some ao rolar para baixo e volta ao rolar para cima
+// (o CSS da classe .header-escondido faz o deslize; ele já é "sticky").
+// ----------------------------------------------------------------------------
+(function () {
+    "use strict";
+    var cabecalho = document.querySelector("body > header");
+    if (!cabecalho) { return; }
+
+    var ultimo = window.pageYOffset;
+    var esperando = false;
+
+    function atualizar() {
+        esperando = false;
+        var atual = Math.max(0, window.pageYOffset); // o "bounce" do celular pode dar valor negativo
+        var diferenca = atual - ultimo;
+        // Ignora movimentos pequenos (tremida do dedo/roda do mouse).
+        if (Math.abs(diferenca) < 6) { return; }
+        // Só esconde depois de passar da altura do cabeçalho; no topo ele sempre aparece.
+        var esconder = diferenca > 0 && atual > cabecalho.offsetHeight;
+        cabecalho.classList.toggle("header-escondido", esconder);
+        ultimo = atual;
+    }
+
+    window.addEventListener("scroll", function () {
+        if (!esperando) { esperando = true; window.requestAnimationFrame(atualizar); }
+    }, { passive: true });
+
+    // Com o menu do celular aberto ou o foco dentro do cabeçalho (teclado), ele não pode sumir.
+    cabecalho.addEventListener("focusin", function () {
+        cabecalho.classList.remove("header-escondido");
+    });
+})();

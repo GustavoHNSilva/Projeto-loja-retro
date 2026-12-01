@@ -1417,6 +1417,23 @@ body {
   padding-top: 14px; /* espaço para a barra de XP fixa no topo */
 }
 
+/* ----- Cabeçalho fixo: HUD + menu acompanham a rolagem ----- */
+/* sticky (e não fixed) mantém o espaço do cabeçalho no fluxo, sem pular o conteúdo.
+   top: 16px deixa a barra de XP (14px + 2px de borda), que é fixa, visível por cima. */
+header {
+  position: sticky;
+  top: 16px;
+  z-index: 1800; /* acima do conteúdo, abaixo da barra de XP e da tela de carregando */
+  transition: transform .25s steps(5); /* deslize "quadro a quadro", combina com o tema */
+}
+/* Classe posta pelo jogo.js ao rolar para baixo: o cabeçalho sobe e some (volta ao rolar para cima). */
+header.header-escondido {
+  transform: translateY(calc(-100% - 20px));
+}
+@media (prefers-reduced-motion: reduce) {
+  header { transition: none; }
+}
+
 /* ----- Barra de XP (enche conforme a página rola) ----- */
 .xp {
   position: fixed;
