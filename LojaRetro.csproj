@@ -4,6 +4,12 @@
     <TargetFramework>net8.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
+
+    <!-- O .NET compila TODOS os .cs que estiverem dentro desta pasta, inclusive os de
+         subpastas. Se alguem clonar o projeto dentro dele mesmo (git clone ... dentro de
+         LojaRetro), a copia duplicaria tudo e daria centenas de erros "ja contem uma
+         definicao". Esta linha manda ignorar a pasta clonada por engano. -->
+    <DefaultItemExcludes>$(DefaultItemExcludes);Projeto-loja-retro/**</DefaultItemExcludes>
   </PropertyGroup>
 
   <ItemGroup>
