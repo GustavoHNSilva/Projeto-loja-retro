@@ -32,7 +32,8 @@ echo  - Quando aparecer "Now listening on: http://localhost:5077", o navegador a
 echo  - Para ENCERRAR o site, feche esta janela ou aperte Ctrl+C.
 echo.
 dotnet run
-if errorlevel 1 (
+rem Erros do .NET podem vir como codigo NEGATIVO; "if errorlevel 1" so pega positivos.
+if not "%ERRORLEVEL%"=="0" (
     echo.
     echo O site nao conseguiu iniciar. Causas mais comuns:
     echo  - Sem internet na primeira execucao ^(os pacotes nao puderam ser baixados^).
